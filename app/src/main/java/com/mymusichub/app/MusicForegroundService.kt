@@ -31,13 +31,17 @@ class MusicForegroundService : Service() {
         const val ACTION_PREV = "com.mymusichub.app.ACTION_PREV"
         const val ACTION_TOGGLE = "com.mymusichub.app.ACTION_TOGGLE"
         const val ACTION_NEXT = "com.mymusichub.app.ACTION_NEXT"
+        const val ACTION_DISMISS = "com.mymusichub.app.ACTION_DISMISS"
     }
 
     private var mediaSession: MediaSession? = null
     private var defaultArtwork: Bitmap? = null
+    private var isInForeground: Boolean = false
+    private var isDismissed: Boolean = false
 
     override fun onCreate() {
         super.onCreate()
+        isDismissed = false
         MediaBridge.serviceInstance = this
         createChannel()
         defaultArtwork = try {
@@ -60,7 +64,7 @@ class MusicForegroundService : Service() {
             }
 
             override fun onStop() {
-                MediaBridge.onCommand?.invoke("pause")
+                handleDismissAndStop()
             }
 
             override fun onSkipToNext() {
@@ -79,21 +83,35 @@ class MusicForegroundService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         when (intent?.action) {
             ACTION_PREV -> {
-                MediaBridge.onCommand?.invoke("prev")
+                if (!isDismissed) MediaBridge.onCommand?.invoke("prev")
                 return START_STICKY
             }
             ACTION_TOGGLE -> {
-                MediaBridge.onCommand?.invoke("toggle")
+                if (!isDismissed) MediaBridge.onCommand?.invoke("toggle")
                 return START_STICKY
             }
             ACTION_NEXT -> {
-                MediaBridge.onCommand?.invoke("next")
+                if (!isDismissed) MediaBridge.onCommand?.invoke("next")
                 return START_STICKY
+            }
+            ACTION_DISMISS -> {
+                handleDismissAndStop()
+                return START_NOT_STICKY
             }
         }
 
+        isDismissed = false
+        MediaBridge.serviceInstance = this
         val notification = buildNotification()
-        try {
+        if (!enterForeground(notification)) {
+            stopSelf()
+            return START_NOT_STICKY
+        }
+        return START_STICKY
+    }
+
+    private fun enterForeground(notification: Notification): Boolean {
+        return try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 startForeground(
                     NOTIF_ID,
@@ -103,18 +121,71 @@ class MusicForegroundService : Service() {
             } else {
                 startForeground(NOTIF_ID, notification)
             }
+            isInForeground = true
+            true
         } catch (_: Exception) {
-            stopSelf()
-            return START_NOT_STICKY
+            false
         }
-        return START_STICKY
+    }
+
+    private fun handleDismissAndStop() {
+        if (isDismissed) return
+        isDismissed = true
+        if (MediaBridge.serviceInstance === this) {
+            MediaBridge.serviceInstance = null
+        }
+        MediaBridge.lastPlaying = false
+        MediaBridge.onCommand?.invoke("stop")
+        try {
+            mediaSession?.setPlaybackState(
+                PlaybackState.Builder()
+                    .setState(PlaybackState.STATE_STOPPED, PlaybackState.PLAYBACK_POSITION_UNKNOWN, 0f)
+                    .build()
+            )
+            mediaSession?.isActive = false
+        } catch (_: Exception) {
+        }
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                stopForeground(STOP_FOREGROUND_REMOVE)
+            } else {
+                @Suppress("DEPRECATION")
+                stopForeground(true)
+            }
+            isInForeground = false
+            val nm = getSystemService(NotificationManager::class.java)
+            nm?.cancel(NOTIF_ID)
+        } catch (_: Exception) {
+        }
+        stopSelf()
     }
 
     fun refreshMedia() {
+        if (isDismissed) return
         try {
+            mediaSession?.isActive = true
             updateSessionMetadataAndState()
-            val nm = getSystemService(NotificationManager::class.java)
-            nm?.notify(NOTIF_ID, buildNotification())
+            val notification = buildNotification()
+            if (MediaBridge.lastPlaying) {
+                if (!isInForeground) {
+                    enterForeground(notification)
+                } else {
+                    val nm = getSystemService(NotificationManager::class.java)
+                    nm?.notify(NOTIF_ID, notification)
+                }
+            } else {
+                if (isInForeground) {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                        stopForeground(STOP_FOREGROUND_DETACH)
+                    } else {
+                        @Suppress("DEPRECATION")
+                        stopForeground(false)
+                    }
+                    isInForeground = false
+                }
+                val nm = getSystemService(NotificationManager::class.java)
+                nm?.notify(NOTIF_ID, notification)
+            }
         } catch (_: Exception) {
         }
     }
@@ -206,9 +277,10 @@ class MusicForegroundService : Service() {
             .setContentText(artist)
             .setSmallIcon(android.R.drawable.ic_media_play)
             .setContentIntent(openPi)
+            .setDeleteIntent(actionPendingIntent(ACTION_DISMISS, 4))
             .setCategory(Notification.CATEGORY_TRANSPORT)
             .setVisibility(Notification.VISIBILITY_PUBLIC)
-            .setOngoing(true)
+            .setOngoing(false)
             .setOnlyAlertOnce(true)
             .addAction(prevAction)
             .addAction(toggleAction)
@@ -223,6 +295,12 @@ class MusicForegroundService : Service() {
     override fun onDestroy() {
         if (MediaBridge.serviceInstance === this) {
             MediaBridge.serviceInstance = null
+        }
+        isInForeground = false
+        try {
+            val nm = getSystemService(NotificationManager::class.java)
+            nm?.cancel(NOTIF_ID)
+        } catch (_: Exception) {
         }
         try {
             mediaSession?.isActive = false
