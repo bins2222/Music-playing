@@ -2,6 +2,7 @@ package com.mymusichub.app
 
 import android.Manifest
 import android.annotation.SuppressLint
+import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -34,6 +35,7 @@ import androidx.webkit.WebViewAssetLoader
 class MainActivity : AppCompatActivity() {
 
     private var pausedByExternalAudio = false
+    private var pendingBackupContent: String? = null
 
     private val mainHandler = Handler(Looper.getMainLooper())
     private lateinit var webView: WebView
@@ -74,6 +76,29 @@ class MainActivity : AppCompatActivity() {
                 MediaBridge.serviceInstance?.refreshMedia()
             }
         }
+
+        @JavascriptInterface
+        fun saveBackupFile(filename: String, content: String) {
+            runOnUiThread {
+                pendingBackupContent = content
+                val safeName = filename.trim().ifBlank { "mymusic-hub-backup.json" }
+                try {
+                    val intent = Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
+                        addCategory(Intent.CATEGORY_OPENABLE)
+                        type = "application/json"
+                        putExtra(Intent.EXTRA_TITLE, safeName)
+                    }
+                    backupSaveLauncher.launch(intent)
+                } catch (e: Exception) {
+                    pendingBackupContent = null
+                    Toast.makeText(
+                        this@MainActivity,
+                        "백업 저장 창을 열지 못했습니다: ${e.message}",
+                        Toast.LENGTH_LONG
+                    ).show()
+                }
+            }
+        }
     }
 
     private val notifPermissionLauncher = registerForActivityResult(
@@ -97,6 +122,27 @@ class MainActivity : AppCompatActivity() {
         val uris = WebChromeClient.FileChooserParams.parseResult(result.resultCode, result.data)
         fileUploadCallback?.onReceiveValue(uris)
         fileUploadCallback = null
+    }
+
+    private val backupSaveLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        val dataToSave = pendingBackupContent
+        pendingBackupContent = null
+        if (result.resultCode == Activity.RESULT_OK && dataToSave != null) {
+            val uri = result.data?.data
+            if (uri != null) {
+                try {
+                    contentResolver.openOutputStream(uri, "wt")?.use { out ->
+                        out.write(dataToSave.toByteArray(Charsets.UTF_8))
+                        out.flush()
+                    }
+                    Toast.makeText(this, "백업 파일이 저장되었습니다!", Toast.LENGTH_SHORT).show()
+                } catch (e: Exception) {
+                    Toast.makeText(this, "백업 저장 실패: ${e.message}", Toast.LENGTH_LONG).show()
+                }
+            }
+        }
     }
 
     private val autoResumeRunnable = Runnable {
@@ -222,6 +268,55 @@ class MainActivity : AppCompatActivity() {
     private fun injectMediaObserver() {
         val js = """
             (function(){
+              if (!window.__nativeDownloadBound) {
+                window.__nativeDownloadBound = true;
+                var blobMap = new Map();
+                var origCreate = URL.createObjectURL.bind(URL);
+                var origRevoke = URL.revokeObjectURL.bind(URL);
+                URL.createObjectURL = function(obj) {
+                  var u = origCreate(obj);
+                  try { blobMap.set(u, obj); } catch (e) {}
+                  return u;
+                };
+                URL.revokeObjectURL = function(u) {
+                  setTimeout(function(){
+                    try { blobMap.delete(u); } catch (e) {}
+                    try { origRevoke(u); } catch (e) {}
+                  }, 3000);
+                };
+                var origAnchorClick = HTMLAnchorElement.prototype.click;
+                HTMLAnchorElement.prototype.click = function() {
+                  try {
+                    var href = this.getAttribute('href') || this.href || '';
+                    var dl = this.getAttribute('download') || this.download || '';
+                    if (window.NativeMedia && typeof window.NativeMedia.saveBackupFile === 'function' && (dl || href.indexOf('blob:') === 0)) {
+                      var fname = dl || ('mymusic-hub-backup-' + new Date().toISOString().slice(0, 10) + '.json');
+                      if (href.indexOf('blob:') === 0) {
+                        var blob = blobMap.get(href);
+                        if (blob && typeof FileReader !== 'undefined') {
+                          var reader = new FileReader();
+                          reader.onload = function() {
+                            window.NativeMedia.saveBackupFile(fname, String(reader.result || ''));
+                          };
+                          reader.readAsText(blob);
+                          return;
+                        }
+                        fetch(href).then(function(r){ return r.text(); }).then(function(txt){
+                          window.NativeMedia.saveBackupFile(fname, txt);
+                        }).catch(function(){});
+                        return;
+                      } else if (href.indexOf('data:') === 0) {
+                        fetch(href).then(function(r){ return r.text(); }).then(function(txt){
+                          window.NativeMedia.saveBackupFile(fname, txt);
+                        }).catch(function(){});
+                        return;
+                      }
+                    }
+                  } catch (e) {}
+                  return origAnchorClick.apply(this, arguments);
+                };
+              }
+
               if (window.__nativeMediaBound) return;
               window.__nativeMediaBound = true;
               var lastSig = '';
