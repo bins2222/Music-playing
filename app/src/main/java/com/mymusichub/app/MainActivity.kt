@@ -9,6 +9,7 @@ import android.media.AudioManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.view.View
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
@@ -22,6 +23,14 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.webkit.WebViewAssetLoader
 
 class MainActivity : AppCompatActivity() {
+
+    private class BackgroundWebView(context: Context) : WebView(context) {
+        override fun onWindowVisibilityChanged(visibility: Int) {
+            if (visibility != View.GONE && visibility != View.INVISIBLE) {
+                super.onWindowVisibilityChanged(visibility)
+            }
+        }
+    }
 
     private lateinit var webView: WebView
     private lateinit var audioManager: AudioManager
@@ -61,7 +70,7 @@ class MainActivity : AppCompatActivity() {
         requestAudioFocus()
         startKeepAliveService()
 
-        webView = WebView(this)
+        webView = BackgroundWebView(this)
         setContentView(webView)
 
         val assetLoader = WebViewAssetLoader.Builder()
@@ -116,7 +125,7 @@ class MainActivity : AppCompatActivity() {
                     .setUsage(AudioAttributes.USAGE_MEDIA)
                     .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
                     .build()
-                                    val req = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
+                val req = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
                     .setAudioAttributes(attrs)
                     .setOnAudioFocusChangeListener(audioFocusChangeListener)
                     .setAcceptsDelayedFocusGain(true)
@@ -162,4 +171,3 @@ class MainActivity : AppCompatActivity() {
         super.onDestroy()
     }
 }
-
