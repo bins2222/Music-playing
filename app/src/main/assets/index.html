@@ -1726,6 +1726,148 @@
       outline: none;
       max-width: 165px;
     }
+    .afl-tree-wrap {
+      position: relative;
+      flex-shrink: 0;
+    }
+    .afl-tree-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 10px;
+      border-radius: 9px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      min-width: 128px;
+      max-width: 185px;
+      transition: 0.14s;
+    }
+    .afl-tree-btn:hover,
+    .afl-tree-btn.open {
+      border-color: var(--accent);
+      background: var(--bg-card);
+    }
+    .afl-tree-btn-label {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .afl-tree-menu {
+      position: absolute;
+      right: 0;
+      top: calc(100% + 6px);
+      width: 248px;
+      max-width: calc(100vw - 48px);
+      max-height: 52vh;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      background: #1a1a23;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 12px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.68);
+      padding: 6px;
+      display: none;
+      flex-direction: column;
+      gap: 3px;
+      z-index: 96;
+    }
+    .afl-tree-menu.open { display: flex; }
+    .afl-tree-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 7px 9px;
+      border-radius: 8px;
+      cursor: pointer;
+      color: var(--text-dim);
+      font-size: 0.82rem;
+      font-weight: 600;
+      border: 1px solid transparent;
+      transition: 0.12s;
+    }
+    .afl-tree-item:hover {
+      background: var(--bg-card);
+      color: var(--text);
+    }
+    .afl-tree-item.active {
+      background: rgba(255, 46, 85, 0.18);
+      border-color: rgba(255, 46, 85, 0.42);
+      color: #fff;
+    }
+    .afl-tree-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      flex: 1;
+    }
+    .afl-tree-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .afl-tree-group {
+      border-radius: 9px;
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .afl-tree-group.is-sub {
+      margin: 2px 0;
+      background: rgba(255, 255, 255, 0.02);
+      border-left: 2px solid rgba(255, 46, 85, 0.42);
+    }
+    .afl-tree-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      padding: 6px 8px;
+      cursor: pointer;
+      color: var(--text-dim);
+      font-size: 0.82rem;
+      font-weight: 700;
+      transition: 0.12s;
+    }
+    .afl-tree-head:hover {
+      background: var(--bg-card);
+      color: var(--text);
+    }
+    .afl-tree-head.active {
+      background: rgba(255, 46, 85, 0.2);
+      color: #fff;
+    }
+    .afl-tree-arrow {
+      border: none;
+      background: transparent;
+      color: var(--text-dim);
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      display: inline-grid;
+      place-items: center;
+      cursor: pointer;
+      font-size: 0.82rem;
+      flex-shrink: 0;
+    }
+    .afl-tree-arrow:hover {
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+    }
+    .afl-tree-body {
+      padding: 2px 4px 4px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .afl-tree-body.collapsed { display: none; }
     .lib-pick-scroll {
       max-height: 52vh;
       overflow-y: auto;
@@ -2273,7 +2415,13 @@
           <input type="text" id="addFromLibSearch" autocomplete="off" placeholder="제목, 아티스트, 태그 빠른 검색" style="width:100%;" />
           <div class="ac-menu" id="aflAcMenu"></div>
         </div>
-        <select id="addFromLibArtistFilter"></select>
+        <div class="afl-tree-wrap" id="aflTreeWrap">
+          <button type="button" class="afl-tree-btn" id="aflTreeBtn">
+            <span class="afl-tree-btn-label" id="aflTreeBtnLabel">전체 아티스트</span>
+            <span style="font-size:0.72rem; opacity:0.75;">▾</span>
+          </button>
+          <div class="afl-tree-menu" id="aflTreeMenu"></div>
+        </div>
         <button type="button" class="btn btn-sm btn-star-filter" id="addFromLibFavBtn" title="즐겨찾기만 보기">☆</button>
         <button type="button" class="btn btn-sm btn-toggle" id="addFromLibOnlyNewBtn" title="아직 안 담은 곡만">미등록만</button>
       </div>
@@ -2340,6 +2488,456 @@
 
     const defaultBackupData = {
           "tracks": [
+                {
+                      "id": "trk-1798070025000-rsc01",
+                      "sourceType": "youtube",
+                      "ytId": "2mi_9Q01MkI",
+                      "url": "https://www.youtube.com/watch?v=2mi_9Q01MkI",
+                      "title": "Dragon",
+                      "artist": "리센느",
+                      "artists": [
+                            "리센느"
+                      ],
+                      "tags": [
+                            "원곡",
+                            "걸그룹"
+                      ],
+                      "memo": "",
+                      "repeat": false,
+                      "favorite": false
+                },
+                {
+                      "id": "trk-1798070024000-rsc02",
+                      "sourceType": "youtube",
+                      "ytId": "uGM5hvD6ku4",
+                      "url": "https://www.youtube.com/watch?v=uGM5hvD6ku4",
+                      "title": "MEME",
+                      "artist": "리센느",
+                      "artists": [
+                            "리센느"
+                      ],
+                      "tags": [
+                            "원곡",
+                            "걸그룹"
+                      ],
+                      "memo": "",
+                      "repeat": false,
+                      "favorite": false
+                },
+                {
+                      "id": "trk-1798070023000-rsc03",
+                      "sourceType": "youtube",
+                      "ytId": "nrBsmCzbE0U",
+                      "url": "https://www.youtube.com/watch?v=nrBsmCzbE0U",
+                      "title": "Inside Out",
+                      "artist": "리센느",
+                      "artists": [
+                            "리센느"
+                      ],
+                      "tags": [
+                            "원곡",
+                            "걸그룹"
+                      ],
+                      "memo": "백화요란",
+                      "repeat": false,
+                      "favorite": false
+                },
+                {
+                      "id": "trk-1798070022000-rsc04",
+                      "sourceType": "youtube",
+                      "ytId": "pey3E47eSc8",
+                      "url": "https://www.youtube.com/watch?v=pey3E47eSc8",
+                      "title": "With",
+                      "artist": "리센느",
+                      "artists": [
+                            "리센느"
+                      ],
+                      "tags": [
+                            "원곡",
+                            "걸그룹"
+                      ],
+                      "memo": "",
+                      "repeat": false,
+                      "favorite": false
+                },
+                {
+                      "id": "trk-1798070021000-rsc05",
+                      "sourceType": "youtube",
+                      "ytId": "V_kzqTam8lQ",
+                      "url": "https://www.youtube.com/watch?v=V_kzqTam8lQ",
+                      "title": "Finest Thing",
+                      "artist": "리센느",
+                      "artists": [
+                            "리센느"
+                      ],
+                      "tags": [
+                            "원곡",
+                            "걸그룹"
+                      ],
+                      "memo": "",
+                      "repeat": false,
+                      "favorite": false
+                },
+                {
+                      "id": "trk-1798070020000-rsc06",
+                      "sourceType": "youtube",
+                      "ytId": "0kZRjyGUQc0",
+                      "url": "https://www.youtube.com/watch?v=0kZRjyGUQc0",
+                      "title": "Love Echo",
+                      "artist": "리센느",
+                      "artists": [
+                            "리센느"
+                      ],
+                      "tags": [
+                            "원곡",
+                            "걸그룹"
+                      ],
+                      "memo": "",
+                      "repeat": false,
+                      "favorite": false
+                },
+                {
+                      "id": "trk-1798070019000-rsc07",
+                      "sourceType": "youtube",
+                      "ytId": "MC6-82GRK5I",
+                      "url": "https://www.youtube.com/watch?v=MC6-82GRK5I",
+                      "title": "Bloom",
+                      "artist": "리센느",
+                      "artists": [
+                            "리센느"
+                      ],
+                      "tags": [
+                            "원곡",
+                            "걸그룹"
+                      ],
+                      "memo": "",
+                      "repeat": false,
+                      "favorite": false
+                },
+                {
+                      "id": "trk-1798070018000-rsc08",
+                      "sourceType": "youtube",
+                      "ytId": "jVKfnPIkTwY",
+                      "url": "https://www.youtube.com/watch?v=jVKfnPIkTwY",
+                      "title": "Hello XO",
+                      "artist": "리센느",
+                      "artists": [
+                            "리센느"
+                      ],
+                      "tags": [
+                            "원곡",
+                            "걸그룹"
+                      ],
+                      "memo": "",
+                      "repeat": false,
+                      "favorite": false
+                },
+                {
+                      "id": "trk-1798070017000-rsc09",
+                      "sourceType": "youtube",
+                      "ytId": "TF2y-wSc2ss",
+                      "url": "https://www.youtube.com/watch?v=TF2y-wSc2ss",
+                      "title": "MVP",
+                      "artist": "리센느",
+                      "artists": [
+                            "리센느"
+                      ],
+                      "tags": [
+                            "원곡",
+                            "걸그룹"
+                      ],
+                      "memo": "",
+                      "repeat": false,
+                      "favorite": false
+                },
+                {
+                      "id": "trk-1798070016000-rsc10",
+                      "sourceType": "youtube",
+                      "ytId": "QNXeGm-Wkms",
+                      "url": "https://www.youtube.com/watch?v=QNXeGm-Wkms",
+                      "title": "New World",
+                      "artist": "리센느",
+                      "artists": [
+                            "리센느"
+                      ],
+                      "tags": [
+                            "원곡",
+                            "걸그룹"
+                      ],
+                      "memo": "",
+                      "repeat": false,
+                      "favorite": false
+                },
+                {
+                      "id": "trk-1798070015000-rsc11",
+                      "sourceType": "youtube",
+                      "ytId": "9XttLI0oH0I",
+                      "url": "https://www.youtube.com/watch?v=9XttLI0oH0I",
+                      "title": "LOVE ATTACK",
+                      "artist": "리센느",
+                      "artists": [
+                            "리센느"
+                      ],
+                      "tags": [
+                            "원곡",
+                            "걸그룹"
+                      ],
+                      "memo": "",
+                      "repeat": false,
+                      "favorite": false
+                },
+                {
+                      "id": "trk-1798070014000-rsc12",
+                      "sourceType": "youtube",
+                      "ytId": "0UMsSFysM8o",
+                      "url": "https://www.youtube.com/watch?v=0UMsSFysM8o",
+                      "title": "Lucky you",
+                      "artist": "리센느",
+                      "artists": [
+                            "리센느"
+                      ],
+                      "tags": [
+                            "원곡",
+                            "걸그룹"
+                      ],
+                      "memo": "",
+                      "repeat": false,
+                      "favorite": false
+                },
+                {
+                      "id": "trk-1798070013000-rsc13",
+                      "sourceType": "youtube",
+                      "ytId": "qZlu2j2SiBA",
+                      "url": "https://www.youtube.com/watch?v=qZlu2j2SiBA",
+                      "title": "Pretty Girl",
+                      "artist": "리센느",
+                      "artists": [
+                            "리센느"
+                      ],
+                      "tags": [
+                            "리메이크",
+                            "걸그룹"
+                      ],
+                      "memo": "",
+                      "repeat": false,
+                      "favorite": false
+                },
+                {
+                      "id": "trk-1798070012000-rsc14",
+                      "sourceType": "youtube",
+                      "ytId": "rsZwrTNklos",
+                      "url": "https://www.youtube.com/watch?v=rsZwrTNklos",
+                      "title": "Runaway",
+                      "artist": "리센느",
+                      "artists": [
+                            "리센느"
+                      ],
+                      "tags": [
+                            "원곡",
+                            "걸그룹"
+                      ],
+                      "memo": "",
+                      "repeat": false,
+                      "favorite": false
+                },
+                {
+                      "id": "trk-1798070011000-rsc15",
+                      "sourceType": "youtube",
+                      "ytId": "B8JJ8RNM-60",
+                      "url": "https://www.youtube.com/watch?v=B8JJ8RNM-60",
+                      "title": "Pinball",
+                      "artist": "리센느",
+                      "artists": [
+                            "리센느"
+                      ],
+                      "tags": [
+                            "원곡",
+                            "걸그룹"
+                      ],
+                      "memo": "",
+                      "repeat": false,
+                      "favorite": false
+                },
+                {
+                      "id": "trk-1798070010000-rsc16",
+                      "sourceType": "youtube",
+                      "ytId": "ByX8EZq8500",
+                      "url": "https://www.youtube.com/watch?v=ByX8EZq8500",
+                      "title": "Heart Drop",
+                      "artist": "리센느",
+                      "artists": [
+                            "리센느"
+                      ],
+                      "tags": [
+                            "원곡",
+                            "걸그룹"
+                      ],
+                      "memo": "",
+                      "repeat": false,
+                      "favorite": false
+                },
+                {
+                      "id": "trk-1798070009000-rsc17",
+                      "sourceType": "youtube",
+                      "ytId": "v5we0mJpoDM",
+                      "url": "https://www.youtube.com/watch?v=v5we0mJpoDM",
+                      "title": "Mood",
+                      "artist": "리센느",
+                      "artists": [
+                            "리센느"
+                      ],
+                      "tags": [
+                            "원곡",
+                            "걸그룹"
+                      ],
+                      "memo": "",
+                      "repeat": false,
+                      "favorite": false
+                },
+                {
+                      "id": "trk-1798070008000-rsc18",
+                      "sourceType": "youtube",
+                      "ytId": "ZbO9PBdFRdc",
+                      "url": "https://www.youtube.com/watch?v=ZbO9PBdFRdc",
+                      "title": "Deja Vu",
+                      "artist": "리센느",
+                      "artists": [
+                            "리센느"
+                      ],
+                      "tags": [
+                            "원곡",
+                            "걸그룹"
+                      ],
+                      "memo": "",
+                      "repeat": false,
+                      "favorite": false
+                },
+                {
+                      "id": "trk-1798070007000-rsc19",
+                      "sourceType": "youtube",
+                      "ytId": "e3xnTvAMezI",
+                      "url": "https://www.youtube.com/watch?v=e3xnTvAMezI",
+                      "title": "Cotton Candy",
+                      "artist": "리센느",
+                      "artists": [
+                            "리센느"
+                      ],
+                      "tags": [
+                            "원곡",
+                            "걸그룹"
+                      ],
+                      "memo": "",
+                      "repeat": false,
+                      "favorite": false
+                },
+                {
+                      "id": "trk-1798070006000-rsc20",
+                      "sourceType": "youtube",
+                      "ytId": "rm3yX5-vusA",
+                      "url": "https://www.youtube.com/watch?v=rm3yX5-vusA",
+                      "title": "In my lotion",
+                      "artist": "리센느",
+                      "artists": [
+                            "리센느"
+                      ],
+                      "tags": [
+                            "원곡",
+                            "걸그룹"
+                      ],
+                      "memo": "",
+                      "repeat": false,
+                      "favorite": false
+                },
+                {
+                      "id": "trk-1798070005000-rsc21",
+                      "sourceType": "youtube",
+                      "ytId": "SIre1awR938",
+                      "url": "https://www.youtube.com/watch?v=SIre1awR938",
+                      "title": "Going on",
+                      "artist": "리센느",
+                      "artists": [
+                            "리센느"
+                      ],
+                      "tags": [
+                            "원곡",
+                            "걸그룹"
+                      ],
+                      "memo": "",
+                      "repeat": false,
+                      "favorite": false
+                },
+                {
+                      "id": "trk-1798070004000-rsc22",
+                      "sourceType": "youtube",
+                      "ytId": "h0xUtrb_JBc",
+                      "url": "https://www.youtube.com/watch?v=h0xUtrb_JBc",
+                      "title": "Glow Up",
+                      "artist": "리센느",
+                      "artists": [
+                            "리센느"
+                      ],
+                      "tags": [
+                            "원곡",
+                            "걸그룹"
+                      ],
+                      "memo": "",
+                      "repeat": false,
+                      "favorite": false
+                },
+                {
+                      "id": "trk-1798070003000-rsc23",
+                      "sourceType": "youtube",
+                      "ytId": "_ivLUJ3R62U",
+                      "url": "https://www.youtube.com/watch?v=_ivLUJ3R62U",
+                      "title": "CRASH",
+                      "artist": "리센느",
+                      "artists": [
+                            "리센느"
+                      ],
+                      "tags": [
+                            "원곡",
+                            "걸그룹"
+                      ],
+                      "memo": "",
+                      "repeat": false,
+                      "favorite": false
+                },
+                {
+                      "id": "trk-1798070002000-rsc24",
+                      "sourceType": "youtube",
+                      "ytId": "zpSejlkSXLA",
+                      "url": "https://www.youtube.com/watch?v=zpSejlkSXLA",
+                      "title": "UhUh",
+                      "artist": "리센느",
+                      "artists": [
+                            "리센느"
+                      ],
+                      "tags": [
+                            "원곡",
+                            "걸그룹"
+                      ],
+                      "memo": "",
+                      "repeat": false,
+                      "favorite": false
+                },
+                {
+                      "id": "trk-1798070001000-rsc25",
+                      "sourceType": "youtube",
+                      "ytId": "QC641OJe_Aw",
+                      "url": "https://www.youtube.com/watch?v=QC641OJe_Aw",
+                      "title": "YoYo",
+                      "artist": "리센느",
+                      "artists": [
+                            "리센느"
+                      ],
+                      "tags": [
+                            "원곡",
+                            "걸그룹"
+                      ],
+                      "memo": "",
+                      "repeat": false,
+                      "favorite": false
+                },
                 {
                       "id": "trk-1797986005949-9olpy",
                       "sourceType": "youtube",
@@ -3022,7 +3620,7 @@
                             "trk-1797896988366-pjnkz",
                             "trk-1797897018249-4saco"
                       ],
-                      "shuffle": false
+                      "shuffle": true
                 },
                 {
                       "id": "pl-1797980048340-kamp",
@@ -3033,12 +3631,48 @@
                             "trk-1797836176202-k8n7q",
                             "trk-1797836005437-2w9ws",
                             "trk-1797835905344-6cky5",
-                            "trk-1797834966719-vlqqj"
+                            "trk-1797834966719-vlqqj",
+                            "trk-1797985953747-w57bx",
+                            "trk-1797898463093-zkulh",
+                            "trk-1797898335785-ajumk",
+                            "trk-1797897411569-0qpqf"
                       ],
                       "shuffle": true
+                },
+                {
+                      "id": "pl-1798070000000-rscn",
+                      "name": "리센느",
+                      "trackIds": [
+                            "trk-1798070025000-rsc01",
+                            "trk-1798070024000-rsc02",
+                            "trk-1798070023000-rsc03",
+                            "trk-1798070022000-rsc04",
+                            "trk-1798070021000-rsc05",
+                            "trk-1798070020000-rsc06",
+                            "trk-1798070019000-rsc07",
+                            "trk-1798070018000-rsc08",
+                            "trk-1798070017000-rsc09",
+                            "trk-1798070016000-rsc10",
+                            "trk-1798070015000-rsc11",
+                            "trk-1798070014000-rsc12",
+                            "trk-1798070013000-rsc13",
+                            "trk-1798070012000-rsc14",
+                            "trk-1798070011000-rsc15",
+                            "trk-1798070010000-rsc16",
+                            "trk-1798070009000-rsc17",
+                            "trk-1798070008000-rsc18",
+                            "trk-1798070007000-rsc19",
+                            "trk-1798070006000-rsc20",
+                            "trk-1798070005000-rsc21",
+                            "trk-1798070004000-rsc22",
+                            "trk-1798070003000-rsc23",
+                            "trk-1798070002000-rsc24",
+                            "trk-1798070001000-rsc25"
+                      ],
+                      "shuffle": false
                 }
           ],
-          "selectedPlaylistId": "pl-1797835016061-lvd2",
+          "selectedPlaylistId": "pl-1798070000000-rscn",
           "customArtists": [
                 "아카네 리제",
                 "아라하시 타비",
@@ -3056,16 +3690,20 @@
                 "이세계아이돌",
                 "시즈키 토아",
                 "토키노 메리",
-                "하나요 히요리"
+                "하나요 히요리",
+                "리센느"
           ],
           "quickArtists": [
-                "tuki"
+                "tuki",
+                "리센느"
           ],
           "quickTags": [
                 "스텔라이브",
                 "원곡",
                 "커버곡",
-                "제이팝"
+                "제이팝",
+                "걸그룹",
+                "리메이크"
           ],
           "artistGroups": [
                 {
@@ -3129,8 +3767,8 @@
                 "holdLearned": true,
                 "qpHoldLearned": false,
                 "libShuffle": false,
-                "lastTrackId": "trk-1797835905344-6cky5",
-                "lastScope": "pl:pl-1797835016061-lvd2"
+                "lastTrackId": "trk-1797896988366-pjnkz",
+                "lastScope": "pl:pl-1797896852983-hav8"
           }
     };
 
@@ -3169,6 +3807,7 @@
     let pickerTrackId = null;
     let addFromLibQuery = '';
     let addFromLibFilter = 'ALL';
+    let aflExpandedGroupIds = new Set();
     let addFromLibFavOnly = false;
     let addFromLibOnlyNew = false;
     let managingGroupType = null; // 'artist' | 'playlist'
@@ -6628,6 +7267,124 @@
       });
     }
 
+    function closeAflTreeMenu() {
+      const menu = document.getElementById('aflTreeMenu');
+      const btn = document.getElementById('aflTreeBtn');
+      if (menu) menu.classList.remove('open');
+      if (btn) btn.classList.remove('open');
+    }
+
+    function updateAflTreeBtnLabel() {
+      const lbl = document.getElementById('aflTreeBtnLabel');
+      if (!lbl) return;
+      if (addFromLibFilter === 'ALL') {
+        lbl.textContent = '전체 아티스트';
+      } else if (addFromLibFilter.startsWith('ag:')) {
+        const ag = getArtistGroupById(addFromLibFilter.slice(3));
+        lbl.textContent = ag ? `📁 ${getGroupPathLabel(state.artistGroups, ag.id)}` : '전체 아티스트';
+      } else {
+        lbl.textContent = `🎤 ${addFromLibFilter}`;
+      }
+    }
+
+    function renderAflTreeMenu() {
+      const menu = document.getElementById('aflTreeMenu');
+      if (!menu) return;
+      const artists = getAllArtists();
+      const artistCountMap = new Map(artists);
+      const keyToCanonical = new Map(artists.map(([name]) => [normalizeKey(name), name]));
+
+      const groupedArtistKeys = new Set();
+      for (const ag of (state.artistGroups || [])) {
+        for (const a of (ag.artists || [])) {
+          const canon = keyToCanonical.get(normalizeKey(a));
+          if (canon) groupedArtistKeys.add(normalizeKey(canon));
+        }
+      }
+
+      const getDirectMembers = (ag) => {
+        const descKeys = getArtistGroupDescendantArtistKeys(ag.id);
+        const seenM = new Set();
+        return (ag.artists || [])
+          .map(a => keyToCanonical.get(normalizeKey(a)))
+          .filter(a => {
+            if (!a) return false;
+            const k = normalizeKey(a);
+            if (descKeys.has(k) || seenM.has(k)) return false;
+            seenM.add(k);
+            return true;
+          });
+      };
+
+      const renderArtistRow = (name) => {
+        const cnt = artistCountMap.get(name) || 0;
+        const isActive = !addFromLibFilter.startsWith('ag:') && addFromLibFilter !== 'ALL' && artistEquals(addFromLibFilter, name);
+        return `
+          <div class="afl-tree-item ${isActive ? 'active' : ''}" data-afl-val="${escapeHtml(name)}">
+            <div class="afl-tree-left">
+              <span>🎤</span>
+              <span class="afl-tree-name">${escapeHtml(name)}</span>
+            </div>
+            <span class="side-count">${cnt}</span>
+          </div>`;
+      };
+
+      const renderGroupNode = (ag, depth = 0) => {
+        const childAgs = getChildGroups(state.artistGroups, ag.id);
+        const directMembers = getDirectMembers(ag);
+        const hasChildren = childAgs.length > 0 || directMembers.length > 0;
+        const isExpanded = aflExpandedGroupIds.has(ag.id);
+        const isActive = addFromLibFilter === `ag:${ag.id}`;
+        const groupTrackCount = state.tracks.filter(t => trackMatchesArtistGroup(t, ag)).length;
+        const innerHtml = isExpanded
+          ? childAgs.map(c => renderGroupNode(c, depth + 1)).join('') + directMembers.map(renderArtistRow).join('')
+          : '';
+
+        return `
+          <div class="afl-tree-group ${depth > 0 ? 'is-sub' : ''}">
+            <div class="afl-tree-head ${isActive ? 'active' : ''}" data-afl-val="ag:${escapeHtml(ag.id)}">
+              <div class="afl-tree-left">
+                ${hasChildren
+                  ? `<button type="button" class="afl-tree-arrow" data-afl-toggle="${escapeHtml(ag.id)}" aria-label="접기/펼치기">${isExpanded ? '▾' : '▸'}</button>`
+                  : `<span style="width:18px; display:inline-block; flex-shrink:0;"></span>`}
+                <span>📁</span>
+                <span class="afl-tree-name">${escapeHtml(ag.name)}</span>
+              </div>
+              <span class="side-count">${groupTrackCount}</span>
+            </div>
+            ${hasChildren ? `<div class="afl-tree-body ${isExpanded ? '' : 'collapsed'}">${innerHtml}</div>` : ''}
+          </div>`;
+      };
+
+      let out = `
+        <div class="afl-tree-item ${addFromLibFilter === 'ALL' ? 'active' : ''}" data-afl-val="ALL">
+          <div class="afl-tree-left">
+            <span>📂</span>
+            <span class="afl-tree-name">전체 아티스트</span>
+          </div>
+          <span class="side-count">${state.tracks.length}</span>
+        </div>`;
+
+      for (const ag of getChildGroups(state.artistGroups, null)) {
+        out += renderGroupNode(ag, 0);
+      }
+      for (const [name] of artists) {
+        if (groupedArtistKeys.has(normalizeKey(name))) continue;
+        out += renderArtistRow(name);
+      }
+
+      const prevScroll = menu.scrollTop;
+      menu.innerHTML = out;
+      menu.scrollTop = prevScroll;
+    }
+
+    function setAddFromLibFilter(val) {
+      addFromLibFilter = val || 'ALL';
+      updateAflTreeBtnLabel();
+      closeAflTreeMenu();
+      renderAddFromLibList();
+    }
+
     function openAddFromLibModal() {
       const pl = getPlaylistById(state.selectedPlaylistId);
       if (!pl) return;
@@ -6635,6 +7392,7 @@
       addFromLibFilter = 'ALL';
       addFromLibFavOnly = false;
       addFromLibOnlyNew = false;
+      aflExpandedGroupIds = new Set();
       document.getElementById('addFromLibTitle').textContent = `🎧 '${pl.name}'에 곡 추가`;
       document.getElementById('addFromLibSearch').value = '';
       const favBtn = document.getElementById('addFromLibFavBtn');
@@ -6642,23 +7400,14 @@
       favBtn.textContent = '☆';
       document.getElementById('addFromLibOnlyNewBtn').classList.remove('on');
 
-      const sel = document.getElementById('addFromLibArtistFilter');
-      let opts = `<option value="ALL">전체 아티스트</option>`;
-      for (const { group: ag, depth } of flattenGroupTree(state.artistGroups)) {
-        const indent = depth > 0 ? '　'.repeat(depth) + '└ ' : '';
-        opts += `<option value="ag:${escapeHtml(ag.id)}">${indent}📁 ${escapeHtml(ag.name)}</option>`;
-      }
-      for (const [name, cnt] of getAllArtists()) {
-        opts += `<option value="${escapeHtml(name)}">🎤 ${escapeHtml(name)} (${cnt})</option>`;
-      }
-      sel.innerHTML = opts;
-      sel.value = 'ALL';
-
+      updateAflTreeBtnLabel();
+      closeAflTreeMenu();
       renderAddFromLibList();
       document.getElementById('addFromLibModal').classList.add('open');
     }
 
     function closeAddFromLibModal() {
+      closeAflTreeMenu();
       aflSearchAC.close();
       document.getElementById('addFromLibModal').classList.remove('open');
     }
@@ -6701,9 +7450,39 @@
       addFromLibQuery = e.target.value;
       renderAddFromLibList();
     });
-    document.getElementById('addFromLibArtistFilter').addEventListener('change', (e) => {
-      addFromLibFilter = e.target.value;
-      renderAddFromLibList();
+    document.getElementById('aflTreeBtn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      const menu = document.getElementById('aflTreeMenu');
+      const btn = document.getElementById('aflTreeBtn');
+      const willOpen = !menu.classList.contains('open');
+      if (willOpen) {
+        renderAflTreeMenu();
+        menu.classList.add('open');
+        btn.classList.add('open');
+      } else {
+        closeAflTreeMenu();
+      }
+    });
+    document.getElementById('aflTreeMenu').addEventListener('click', (e) => {
+      e.stopPropagation();
+      const toggleBtn = e.target.closest('[data-afl-toggle]');
+      if (toggleBtn) {
+        const gid = toggleBtn.dataset.aflToggle;
+        if (aflExpandedGroupIds.has(gid)) aflExpandedGroupIds.delete(gid);
+        else aflExpandedGroupIds.add(gid);
+        renderAflTreeMenu();
+        return;
+      }
+      const pickEl = e.target.closest('[data-afl-val]');
+      if (pickEl) {
+        setAddFromLibFilter(pickEl.dataset.aflVal);
+      }
+    });
+    document.addEventListener('click', (e) => {
+      const menu = document.getElementById('aflTreeMenu');
+      if (menu && menu.classList.contains('open') && !e.target.closest('#aflTreeWrap')) {
+        closeAflTreeMenu();
+      }
     });
     document.getElementById('addFromLibFavBtn').addEventListener('click', (e) => {
       addFromLibFavOnly = !addFromLibFavOnly;
@@ -8160,23 +8939,20 @@
         return out.sort((a, b) => b.score - a.score).slice(0, 6);
       },
       onSelect: (item) => {
-        const sel = document.getElementById('addFromLibArtistFilter');
         const inp = document.getElementById('addFromLibSearch');
         if (item.type === 'group') {
-          addFromLibFilter = `ag:${item.id}`;
-          sel.value = addFromLibFilter;
           addFromLibQuery = '';
           inp.value = '';
+          setAddFromLibFilter(`ag:${item.id}`);
         } else if (item.type === 'artist') {
-          addFromLibFilter = item.value;
-          sel.value = addFromLibFilter;
           addFromLibQuery = '';
           inp.value = '';
+          setAddFromLibFilter(item.value);
         } else if (item.type === 'tag') {
           addFromLibQuery = item.value;
           inp.value = item.value;
+          renderAddFromLibList();
         }
-        renderAddFromLibList();
       }
     });
 
