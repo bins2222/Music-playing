@@ -59,7 +59,7 @@ class MainActivity : AppCompatActivity() {
 
         audioManager = getSystemService(Context.AUDIO_SERVICE) as AudioManager
         requestAudioFocus()
-        startKeepAliveService()
+        //startKeepAliveService()
 
         webView = WebView(this)
         setContentView(webView)
