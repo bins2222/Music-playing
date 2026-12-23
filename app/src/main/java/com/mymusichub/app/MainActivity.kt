@@ -592,6 +592,36 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    override fun onStart() {
+        super.onStart()
+        if (MediaBridge.serviceInstance == null) {
+            startKeepAliveService()
+        }
+    }
+
+    override fun onStop() {
+        super.onStop()
+        if (!bgPlayEnabled) {
+            pausedByTransientFocus = false
+            pausedByOtherMedia = false
+            mainHandler.removeCallbacks(autoResumeRunnable)
+            if (::webView.isInitialized) {
+                webView.evaluateJavascript(
+                    "(function(){try{if(typeof isPlaying!=='undefined'&&isPlaying&&typeof togglePlayPause==='function'){togglePlayPause();}else if(typeof desiredPlaying!=='undefined'){desiredPlaying=false;}}catch(e){}})()",
+                    null
+                )
+            }
+            MediaBridge.lastPlaying = false
+            try {
+                stopService(Intent(this, MusicForegroundService::class.java))
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    focusRequest?.let { audioManager.abandonAudioFocusRequest(it) }
+                }
+            } catch (_: Exception) {
+            }
+        }
+    }
+
     override fun onDestroy() {
         mainHandler.removeCallbacks(autoResumeRunnable)
         mainHandler.removeCallbacks(dismissSplashRunnable)
