@@ -430,9 +430,17 @@ class MainActivity : AppCompatActivity() {
             "play" -> {
                 resumePlaybackInWebView()
             }
-            "pause", "stop" -> {
+            "pause" -> {
                 webView.evaluateJavascript(
                     "(function(){try{if(typeof desiredPlaying!=='undefined'){desiredPlaying=false;}if(typeof isPlaying!=='undefined'&&isPlaying&&typeof togglePlayPause==='function'){togglePlayPause();}else{if(typeof ytPlayer!=='undefined'&&ytPlayer&&typeof ytPlayer.pauseVideo==='function'){ytPlayer.pauseVideo();}document.querySelectorAll('audio,video').forEach(function(m){try{m.pause();}catch(e){}});}}catch(e){}})()",
+                    null
+                )
+            }
+            "stop" -> {
+                MediaBridge.lastPlaying = false
+                MediaBridge.lastPositionMs = 0L
+                webView.evaluateJavascript(
+                    "(function(){try{if(typeof stopPlaybackCompletely==='function'){stopPlaybackCompletely('');}else{if(typeof desiredPlaying!=='undefined'){desiredPlaying=false;}if(typeof isPlaying!=='undefined'){isPlaying=false;}if(typeof ytPlayer!=='undefined'&&ytPlayer&&typeof ytPlayer.stopVideo==='function'){ytPlayer.stopVideo();}document.querySelectorAll('audio,video').forEach(function(m){try{m.pause();}catch(e){}});}}catch(e){}})()",
                     null
                 )
             }
