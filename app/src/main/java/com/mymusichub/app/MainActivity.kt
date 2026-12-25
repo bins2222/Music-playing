@@ -54,11 +54,36 @@ class MainActivity : AppCompatActivity() {
     private inner class NativeMediaBridge {
         @JavascriptInterface
         fun updateState(title: String, artist: String, playing: Boolean, desired: Boolean) {
+            updateStateWithTime(
+                title,
+                artist,
+                playing,
+                desired,
+                MediaBridge.lastPositionMs,
+                MediaBridge.lastDurationMs
+            )
+        }
+
+        @JavascriptInterface
+        fun updateStateWithTime(
+            title: String,
+            artist: String,
+            playing: Boolean,
+            desired: Boolean,
+            positionMs: Long,
+            durationMs: Long
+        ) {
             runOnUiThread {
                 val wasPlaying = MediaBridge.lastPlaying
+                val metaChanged = MediaBridge.lastTitle != title ||
+                    MediaBridge.lastArtist != artist ||
+                    MediaBridge.lastPlaying != playing
+
                 MediaBridge.lastTitle = title
                 MediaBridge.lastArtist = artist
                 MediaBridge.lastPlaying = playing
+                MediaBridge.lastPositionMs = positionMs.coerceAtLeast(0L)
+                MediaBridge.lastDurationMs = durationMs.coerceAtLeast(0L)
 
                 if (playing) {
                     pausedByExternalAudio = false
@@ -73,7 +98,11 @@ class MainActivity : AppCompatActivity() {
                     pausedByExternalAudio = true
                 }
 
-                MediaBridge.serviceInstance?.refreshMedia()
+                if (metaChanged) {
+                    MediaBridge.serviceInstance?.refreshMedia()
+                } else {
+                    MediaBridge.serviceInstance?.refreshPositionOnly()
+                }
             }
         }
 
@@ -175,6 +204,9 @@ class MainActivity : AppCompatActivity() {
         audioManager = getSystemService(Context.AUDIO_SERVICE) as AudioManager
         MediaBridge.onCommand = { cmd ->
             runOnUiThread { handleMediaCommand(cmd) }
+        }
+        MediaBridge.onSeekTo = { posMs ->
+            runOnUiThread { handleSeekTo(posMs) }
         }
         startKeepAliveService()
         requestNotificationPermissionIfNeeded()
@@ -320,31 +352,68 @@ class MainActivity : AppCompatActivity() {
               if (window.__nativeMediaBound) return;
               window.__nativeMediaBound = true;
               var lastSig = '';
+              var lastPosSec = -1;
+              var lastDurSec = -1;
               setInterval(function(){
                 try {
                   var playing = (typeof isPlaying !== 'undefined') ? !!isPlaying : false;
                   var desired = (typeof desiredPlaying !== 'undefined') ? !!desiredPlaying : playing;
                   var title = 'MyMusic Hub';
                   var artist = '';
+                  var cur = 0;
+                  var dur = 0;
                   if (typeof currentTrackId !== 'undefined' && currentTrackId && typeof getTrackById === 'function') {
                     var t = getTrackById(currentTrackId);
                     if (t) {
                       title = t.memo ? ((t.title || 'MyMusic Hub') + ' (' + t.memo + ')') : (t.title || 'MyMusic Hub');
                       artist = (typeof formatTrackArtists === 'function') ? (formatTrackArtists(t) || '') : (t.artist || '');
+                      if (typeof getCurrentPlaybackTimes === 'function') {
+                        var tm = getCurrentPlaybackTimes();
+                        cur = tm.cur || 0;
+                        dur = tm.dur || 0;
+                      } else if (t.sourceType === 'youtube' && typeof ytPlayer !== 'undefined' && ytPlayer && typeof ytPlayer.getCurrentTime === 'function') {
+                        cur = ytPlayer.getCurrentTime() || 0;
+                        dur = ytPlayer.getDuration() || 0;
+                      } else if (typeof audioEl !== 'undefined' && audioEl) {
+                        cur = audioEl.currentTime || 0;
+                        dur = audioEl.duration || 0;
+                      }
                     }
                   }
+                  if (!isFinite(cur) || cur < 0) cur = 0;
+                  if (!isFinite(dur) || dur < 0) dur = 0;
+                  var posSec = Math.floor(cur);
+                  var durSec = Math.floor(dur);
                   var sig = title + '|||' + artist + '|||' + (playing ? '1' : '0') + '|||' + (desired ? '1' : '0');
-                  if (sig !== lastSig) {
+                  var timeChanged = (posSec !== lastPosSec) || (durSec !== lastDurSec);
+                  if (sig !== lastSig || timeChanged) {
                     lastSig = sig;
-                    if (window.NativeMedia && typeof window.NativeMedia.updateState === 'function') {
+                    lastPosSec = posSec;
+                    lastDurSec = durSec;
+                    var posMs = Math.round(cur * 1000);
+                    var durMs = Math.round(dur * 1000);
+                    if (window.NativeMedia && typeof window.NativeMedia.updateStateWithTime === 'function') {
+                      window.NativeMedia.updateStateWithTime(title, artist, playing, desired, posMs, durMs);
+                    } else if (window.NativeMedia && typeof window.NativeMedia.updateState === 'function') {
                       window.NativeMedia.updateState(title, artist, playing, desired);
                     }
                   }
                 } catch (e) {}
-              }, 300);
+              }, 450);
             })();
         """.trimIndent()
         webView.evaluateJavascript(js, null)
+    }
+
+    private fun handleSeekTo(posMs: Long) {
+        if (!::webView.isInitialized) return
+        val sec = (posMs.coerceAtLeast(0L) / 1000.0)
+        MediaBridge.lastPositionMs = posMs.coerceAtLeast(0L)
+        MediaBridge.serviceInstance?.refreshPositionOnly()
+        webView.evaluateJavascript(
+            "(function(){try{if(typeof seekToSeconds==='function'){seekToSeconds($sec);}}catch(e){}})()",
+            null
+        )
     }
 
     private fun handleMediaCommand(cmd: String) {
@@ -380,6 +449,26 @@ class MainActivity : AppCompatActivity() {
                     null
                 )
             }
+            "rewind10" -> {
+                webView.evaluateJavascript(
+                    "(function(){try{if(typeof seekBy==='function'){seekBy(-10);}}catch(e){}})()",
+                    null
+                )
+            }
+            "forward10" -> {
+                webView.evaluateJavascript(
+                    "(function(){try{if(typeof seekBy==='function'){seekBy(10);}}catch(e){}})()",
+                    null
+                )
+            }
+            "restart" -> {
+                MediaBridge.lastPositionMs = 0L
+                MediaBridge.serviceInstance?.refreshPositionOnly()
+                webView.evaluateJavascript(
+                    "(function(){try{if(typeof seekToSeconds==='function'){seekToSeconds(0);}}catch(e){}})()",
+                    null
+                )
+            }
         }
     }
 
@@ -407,6 +496,7 @@ class MainActivity : AppCompatActivity() {
     override fun onDestroy() {
         mainHandler.removeCallbacks(autoResumeRunnable)
         MediaBridge.onCommand = null
+        MediaBridge.onSeekTo = null
         try {
             audioManager.unregisterAudioPlaybackCallback(playbackCallback)
         } catch (_: Exception) {
