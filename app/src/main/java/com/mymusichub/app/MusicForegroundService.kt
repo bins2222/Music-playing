@@ -14,14 +14,19 @@ import android.media.MediaMetadata
 import android.media.session.MediaSession
 import android.media.session.PlaybackState
 import android.os.Build
+import android.os.Bundle
 import android.os.IBinder
+import android.os.SystemClock
 
 object MediaBridge {
     var onCommand: ((String) -> Unit)? = null
+    var onSeekTo: ((Long) -> Unit)? = null
     var serviceInstance: MusicForegroundService? = null
     var lastTitle: String = "MyMusic Hub"
     var lastArtist: String = "음악 재생 대기 중"
     var lastPlaying: Boolean = false
+    var lastPositionMs: Long = 0L
+    var lastDurationMs: Long = 0L
 }
 
 class MusicForegroundService : Service() {
@@ -31,13 +36,18 @@ class MusicForegroundService : Service() {
         const val ACTION_PREV = "com.mymusichub.app.ACTION_PREV"
         const val ACTION_TOGGLE = "com.mymusichub.app.ACTION_TOGGLE"
         const val ACTION_NEXT = "com.mymusichub.app.ACTION_NEXT"
+        const val ACTION_REWIND_10 = "com.mymusichub.app.ACTION_REWIND_10"
+        const val ACTION_RESTART = "com.mymusichub.app.ACTION_RESTART"
         const val ACTION_DISMISS = "com.mymusichub.app.ACTION_DISMISS"
+        const val CUSTOM_REWIND_10 = "com.mymusichub.app.CUSTOM_REWIND_10"
+        const val CUSTOM_RESTART = "com.mymusichub.app.CUSTOM_RESTART"
     }
 
     private var mediaSession: MediaSession? = null
     private var defaultArtwork: Bitmap? = null
     private var isInForeground: Boolean = false
     private var isDismissed: Boolean = false
+    private var lastMetaSig: String = ""
 
     override fun onCreate() {
         super.onCreate()
@@ -54,6 +64,12 @@ class MusicForegroundService : Service() {
 
     private fun initMediaSession() {
         val session = MediaSession(this, "MyMusicHubSession")
+        session.setExtras(
+            Bundle().apply {
+                putBoolean("android.media.playback.ALWAYS_RESERVE_SPACE_FOR.ACTION_SKIP_TO_PREVIOUS", true)
+                putBoolean("android.media.playback.ALWAYS_RESERVE_SPACE_FOR.ACTION_SKIP_TO_NEXT", true)
+            }
+        )
         session.setCallback(object : MediaSession.Callback() {
             override fun onPlay() {
                 MediaBridge.onCommand?.invoke("play")
@@ -74,10 +90,29 @@ class MusicForegroundService : Service() {
             override fun onSkipToPrevious() {
                 MediaBridge.onCommand?.invoke("prev")
             }
+
+            override fun onRewind() {
+                MediaBridge.onCommand?.invoke("rewind10")
+            }
+
+            override fun onFastForward() {
+                MediaBridge.onCommand?.invoke("forward10")
+            }
+
+            override fun onSeekTo(pos: Long) {
+                MediaBridge.onSeekTo?.invoke(pos)
+            }
+
+            override fun onCustomAction(action: String, extras: Bundle?) {
+                when (action) {
+                    CUSTOM_REWIND_10 -> MediaBridge.onCommand?.invoke("rewind10")
+                    CUSTOM_RESTART -> MediaBridge.onCommand?.invoke("restart")
+                }
+            }
         })
         session.isActive = true
         mediaSession = session
-        updateSessionMetadataAndState()
+        updateSessionMetadataAndState(forceMeta = true)
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -92,6 +127,14 @@ class MusicForegroundService : Service() {
             }
             ACTION_NEXT -> {
                 if (!isDismissed) MediaBridge.onCommand?.invoke("next")
+                return START_STICKY
+            }
+            ACTION_REWIND_10 -> {
+                if (!isDismissed) MediaBridge.onCommand?.invoke("rewind10")
+                return START_STICKY
+            }
+            ACTION_RESTART -> {
+                if (!isDismissed) MediaBridge.onCommand?.invoke("restart")
                 return START_STICKY
             }
             ACTION_DISMISS -> {
@@ -160,11 +203,23 @@ class MusicForegroundService : Service() {
         stopSelf()
     }
 
+    fun refreshPositionOnly() {
+        if (isDismissed) return
+        try {
+            val metaUpdated = updateSessionMetadataAndState(forceMeta = false)
+            if (metaUpdated) {
+                val nm = getSystemService(NotificationManager::class.java)
+                nm?.notify(NOTIF_ID, buildNotification())
+            }
+        } catch (_: Exception) {
+        }
+    }
+
     fun refreshMedia() {
         if (isDismissed) return
         try {
             mediaSession?.isActive = true
-            updateSessionMetadataAndState()
+            updateSessionMetadataAndState(forceMeta = true)
             val notification = buildNotification()
             if (MediaBridge.lastPlaying) {
                 if (!isInForeground) {
@@ -190,11 +245,17 @@ class MusicForegroundService : Service() {
         }
     }
 
-    private fun updateSessionMetadataAndState() {
-        val session = mediaSession ?: return
+    private fun updateSessionMetadataAndState(forceMeta: Boolean): Boolean {
+        val session = mediaSession ?: return false
         val title = MediaBridge.lastTitle.ifBlank { "MyMusic Hub" }
         val artist = MediaBridge.lastArtist.ifBlank { "MyMusic Hub" }
         val playing = MediaBridge.lastPlaying
+        val durationMs = MediaBridge.lastDurationMs
+        val positionMs = if (durationMs > 0L) {
+            MediaBridge.lastPositionMs.coerceIn(0L, durationMs)
+        } else {
+            MediaBridge.lastPositionMs.coerceAtLeast(0L)
+        }
 
         val stateCode = if (playing) PlaybackState.STATE_PLAYING else PlaybackState.STATE_PAUSED
         val actions = PlaybackState.ACTION_PLAY or
@@ -202,19 +263,48 @@ class MusicForegroundService : Service() {
             PlaybackState.ACTION_PLAY_PAUSE or
             PlaybackState.ACTION_STOP or
             PlaybackState.ACTION_SKIP_TO_NEXT or
-            PlaybackState.ACTION_SKIP_TO_PREVIOUS
+            PlaybackState.ACTION_SKIP_TO_PREVIOUS or
+            PlaybackState.ACTION_SEEK_TO
+
+        val rewindCustom = PlaybackState.CustomAction.Builder(
+            CUSTOM_REWIND_10,
+            "10초 뒤로",
+            android.R.drawable.ic_media_rew
+        ).build()
+
+        val restartCustom = PlaybackState.CustomAction.Builder(
+            CUSTOM_RESTART,
+            "처음으로",
+            android.R.drawable.ic_menu_revert
+        ).build()
 
         val playbackState = PlaybackState.Builder()
             .setActions(actions)
-            .setState(stateCode, PlaybackState.PLAYBACK_POSITION_UNKNOWN, if (playing) 1f else 0f)
+            .addCustomAction(rewindCustom)
+            .addCustomAction(restartCustom)
+            .setState(
+                stateCode,
+                positionMs,
+                if (playing) 1f else 0f,
+                SystemClock.elapsedRealtime()
+            )
             .build()
         session.setPlaybackState(playbackState)
 
-        val metaBuilder = MediaMetadata.Builder()
-            .putString(MediaMetadata.METADATA_KEY_TITLE, title)
-            .putString(MediaMetadata.METADATA_KEY_ARTIST, artist)
-        defaultArtwork?.let { metaBuilder.putBitmap(MediaMetadata.METADATA_KEY_ART, it) }
-        session.setMetadata(metaBuilder.build())
+        val metaSig = "$title|||$artist|||$durationMs"
+        if (forceMeta || metaSig != lastMetaSig) {
+            lastMetaSig = metaSig
+            val metaBuilder = MediaMetadata.Builder()
+                .putString(MediaMetadata.METADATA_KEY_TITLE, title)
+                .putString(MediaMetadata.METADATA_KEY_ARTIST, artist)
+            if (durationMs > 0L) {
+                metaBuilder.putLong(MediaMetadata.METADATA_KEY_DURATION, durationMs)
+            }
+            defaultArtwork?.let { metaBuilder.putBitmap(MediaMetadata.METADATA_KEY_ART, it) }
+            session.setMetadata(metaBuilder.build())
+            return true
+        }
+        return false
     }
 
     private fun actionPendingIntent(action: String, requestCode: Int): PendingIntent {
@@ -244,6 +334,12 @@ class MusicForegroundService : Service() {
         val artist = MediaBridge.lastArtist.ifBlank { "음악 재생 대기 중" }
         val playing = MediaBridge.lastPlaying
 
+        val rewindAction = Notification.Action.Builder(
+            Icon.createWithResource(this, android.R.drawable.ic_media_rew),
+            "-10초",
+            actionPendingIntent(ACTION_REWIND_10, 5)
+        ).build()
+
         val prevAction = Notification.Action.Builder(
             Icon.createWithResource(this, android.R.drawable.ic_media_previous),
             "이전",
@@ -268,8 +364,14 @@ class MusicForegroundService : Service() {
             actionPendingIntent(ACTION_NEXT, 3)
         ).build()
 
+        val restartAction = Notification.Action.Builder(
+            Icon.createWithResource(this, android.R.drawable.ic_menu_revert),
+            "처음으로",
+            actionPendingIntent(ACTION_RESTART, 6)
+        ).build()
+
         val style = Notification.MediaStyle()
-            .setShowActionsInCompactView(0, 1, 2)
+            .setShowActionsInCompactView(1, 2, 3)
         mediaSession?.sessionToken?.let { style.setMediaSession(it) }
 
         val builder = Notification.Builder(this, CHANNEL_ID)
@@ -282,9 +384,11 @@ class MusicForegroundService : Service() {
             .setVisibility(Notification.VISIBILITY_PUBLIC)
             .setOngoing(false)
             .setOnlyAlertOnce(true)
+            .addAction(rewindAction)
             .addAction(prevAction)
             .addAction(toggleAction)
             .addAction(nextAction)
+            .addAction(restartAction)
             .setStyle(style)
         defaultArtwork?.let { builder.setLargeIcon(it) }
         return builder.build()
