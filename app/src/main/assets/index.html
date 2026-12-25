@@ -975,8 +975,8 @@
     }
     .side-item[data-tree-key],
     .side-group[data-tree-key] > .side-group-head,
-    .track-play-icon {
-      touch-action: none;
+    .track-card {
+      touch-action: pan-y;
     }
     .side-item.dragging,
     .side-group.dragging {
@@ -9284,6 +9284,10 @@
         autoScrollRaf = requestAnimationFrame(stepAutoScroll);
       }
 
+      container.addEventListener('scroll', () => {
+        if (pendingCard && !isDraggingTrack) clearPending();
+      }, { passive: true });
+
       // Block Android WebView native scroll once track drag is active
       container.addEventListener('touchmove', (e) => {
         if (isDraggingTrack && dragCard) {
@@ -9301,34 +9305,28 @@
         if (isBlocked && isBlocked()) return;
         const card = e.target.closest('.track-card[data-card-id]');
         if (!card) return;
+        if (e.target.closest('button:not(.track-play-icon), a, .tag-chip, .hold-del')) return;
 
-        // 0ms instant drag on thumbnail (touch & mouse) OR anywhere on card with mouse
-        const thumb = e.target.closest('.track-play-icon');
-        if (thumb || (e.pointerType === 'mouse' && !e.target.closest('button, a, .tag-chip, .hold-del'))) {
-          clearPending();
-          pendingCard = card;
-          pendingPtrId = e.pointerId;
-          pendingInstant = true;
-          holdStartX = e.clientX;
-          holdStartY = e.clientY;
-          lastClientY = e.clientY;
-          return;
-        }
-
-        // Touch on card body (excluding buttons/links/tags): 180ms hold locks scroll & starts drag
-        if (e.target.closest('button, a, .tag-chip, .hold-del')) return;
         clearPending();
         pendingCard = card;
         pendingPtrId = e.pointerId;
-        pendingInstant = false;
         holdStartX = e.clientX;
         holdStartY = e.clientY;
         lastClientY = e.clientY;
+
+        // Mouse: instant drag on move > 6px (wheel handles scrolling)
+        if (e.pointerType === 'mouse') {
+          pendingInstant = true;
+          return;
+        }
+
+        // Touch: swipe scrolls freely; holding still for 320ms picks up the card to drag
+        pendingInstant = false;
         holdTimer = setTimeout(() => {
           holdTimer = null;
           if (!pendingCard) return;
           beginTrackDrag(pendingCard, pendingPtrId, lastClientY);
-        }, 180);
+        }, 260);
       });
 
       function handleTrackMove(e) {
@@ -9340,7 +9338,7 @@
               e.preventDefault();
               beginTrackDrag(pendingCard, pendingPtrId, e.clientY);
             }
-          } else if (dist > 10) {
+          } else if (dist > 8) {
             clearPending();
           }
           return;
@@ -9447,10 +9445,17 @@
       let startY = 0;
       let armedItem = null;
       let armedPtrId = null;
+      let armedInstant = false;
+      let sideHoldTimer = null;
 
       function clearArmed() {
+        if (sideHoldTimer) {
+          clearTimeout(sideHoldTimer);
+          sideHoldTimer = null;
+        }
         armedItem = null;
         armedPtrId = null;
+        armedInstant = false;
       }
 
       function clearInd() {
@@ -9544,11 +9549,27 @@
         lastClientY = clientY;
         createDragGhost(item, clientY);
         item.classList.add('dragging');
+        try { if (navigator.vibrate) navigator.vibrate(14); } catch (_) {}
         try { item.setPointerCapture(pointerId); } catch (_) {}
         updateTarget(clientY);
         stopAutoScroll();
         autoScrollRaf = requestAnimationFrame(stepAutoScroll);
       }
+
+      sidebar.addEventListener('scroll', () => {
+        if (armedItem && !isDraggingTrack) clearArmed();
+      }, { passive: true });
+
+      sidebar.addEventListener('touchmove', (e) => {
+        if (isDraggingTrack && dragItemEl) {
+          e.preventDefault();
+          if (e.touches && e.touches[0]) {
+            lastClientY = e.touches[0].clientY;
+            moveDragGhost(lastClientY);
+            updateTarget(lastClientY);
+          }
+        }
+      }, { passive: false });
 
       sidebar.addEventListener('pointerdown', (e) => {
         if (e.button && e.button !== 0) return;
@@ -9557,20 +9578,39 @@
         if (e.target.closest('button, .hold-del')) return;
         if (item.classList.contains('side-group') && !e.target.closest('.side-group-head')) return;
 
-        // Instant arm: 0ms hold delay — starts dragging the moment finger moves > 6px
+        clearArmed();
         armedItem = item;
         armedPtrId = e.pointerId;
         startX = e.clientX;
         startY = e.clientY;
         lastClientY = e.clientY;
+
+        // Mouse: instant drag on move > 6px (wheel handles scrolling)
+        if (e.pointerType === 'mouse') {
+          armedInstant = true;
+          return;
+        }
+
+        // Touch: swipe scrolls freely; holding still for 320ms picks up the item to drag
+        armedInstant = false;
+        sideHoldTimer = setTimeout(() => {
+          sideHoldTimer = null;
+          if (!armedItem) return;
+          beginSideDrag(armedItem, armedPtrId, lastClientY);
+        }, 260);
       });
 
       function handleSideMove(e) {
         if (armedItem && (armedPtrId === null || e.pointerId === armedPtrId)) {
           lastClientY = e.clientY;
-          if (Math.hypot(e.clientX - startX, e.clientY - startY) > 6) {
-            e.preventDefault();
-            beginSideDrag(armedItem, armedPtrId, e.clientY);
+          const dist = Math.hypot(e.clientX - startX, e.clientY - startY);
+          if (armedInstant) {
+            if (dist > 6) {
+              e.preventDefault();
+              beginSideDrag(armedItem, armedPtrId, e.clientY);
+            }
+          } else if (dist > 8) {
+            clearArmed();
           }
           return;
         }
@@ -9664,6 +9704,7 @@
     document.addEventListener('visibilitychange', () => {
       const track = getTrackById(currentTrackId);
       if (document.visibilityState === 'hidden') {
+        removeDragGhost();
         flushTrackModalOnExit();
         if (desiredPlaying && track) {
           updateMediaSession(track);
