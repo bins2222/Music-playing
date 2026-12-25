@@ -5125,7 +5125,60 @@
           artwork
         });
         navigator.mediaSession.playbackState = isPlaying ? 'playing' : 'paused';
+        const { cur, dur } = getCurrentPlaybackTimes();
+        if (dur > 0) updateMediaSessionPosition(cur, dur, true);
       } catch (_) {}
+    }
+
+    let lastMsPosSync = 0;
+
+    function getCurrentPlaybackTimes() {
+      const track = getTrackById(currentTrackId);
+      if (!track) return { cur: 0, dur: 0 };
+      let cur = 0, dur = 0;
+      if (track.sourceType === 'youtube' && ytReady && ytPlayer && typeof ytPlayer.getCurrentTime === 'function') {
+        cur = ytPlayer.getCurrentTime() || 0;
+        dur = ytPlayer.getDuration() || 0;
+      } else if (track.sourceType !== 'youtube') {
+        cur = audioEl.currentTime || 0;
+        dur = audioEl.duration || 0;
+      }
+      return { cur: isFinite(cur) ? cur : 0, dur: isFinite(dur) ? dur : 0 };
+    }
+
+    function updateMediaSessionPosition(cur, dur, force = false) {
+      if (!('mediaSession' in navigator) || typeof navigator.mediaSession.setPositionState !== 'function') return;
+      if (!isFinite(dur) || dur <= 0) return;
+      const now = Date.now();
+      if (!force && now - lastMsPosSync < 900) return;
+      lastMsPosSync = now;
+      const safePos = Math.max(0, Math.min(dur, isFinite(cur) ? cur : 0));
+      try {
+        navigator.mediaSession.setPositionState({
+          duration: dur,
+          playbackRate: isPlaying ? 1.0 : 0.0,
+          position: safePos
+        });
+      } catch (_) {}
+    }
+
+    function seekToSeconds(targetSec) {
+      const track = getTrackById(currentTrackId);
+      if (!track || !trackLoadedInEngine) return;
+      const { dur } = getCurrentPlaybackTimes();
+      let next = Math.max(0, Number(targetSec) || 0);
+      if (dur > 0) next = Math.min(dur - 0.3, next);
+      if (next < 0) next = 0;
+      if (track.sourceType === 'youtube' && ytReady && ytPlayer && typeof ytPlayer.seekTo === 'function') {
+        ytPlayer.seekTo(next, true);
+      } else if (track.sourceType !== 'youtube') {
+        audioEl.currentTime = next;
+      }
+      document.getElementById('timeCur').textContent = formatTime(next);
+      if (dur > 0) {
+        document.getElementById('seekBar').value = (next / dur) * 100;
+        updateMediaSessionPosition(next, dur, true);
+      }
     }
 
     function setupMediaSessionHandlers() {
@@ -5134,10 +5187,19 @@
         ['play', () => { pausedByAudioFocus = false; if (!isPlaying) togglePlayPause(); }],
         ['pause', () => { pausedByAudioFocus = false; if (isPlaying) togglePlayPause(); }],
         ['stop', () => { stopPlaybackCompletely('⏹ 알림창에서 정지됨'); }],
-        ['previoustrack', () => playPrev()],
+        ['previoustrack', () => {
+          const { cur } = getCurrentPlaybackTimes();
+          if (cur > 3) seekToSeconds(0);
+          else playPrev();
+        }],
         ['nexttrack', () => playNext()],
         ['seekbackward', (details) => seekBy(-(details && details.seekOffset ? details.seekOffset : 10))],
-        ['seekforward', (details) => seekBy(details && details.seekOffset ? details.seekOffset : 10)]
+        ['seekforward', (details) => seekBy(details && details.seekOffset ? details.seekOffset : 10)],
+        ['seekto', (details) => {
+          if (details && typeof details.seekTime === 'number') {
+            seekToSeconds(details.seekTime);
+          }
+        }]
       ];
       for (const [action, fn] of handlers) {
         try { navigator.mediaSession.setActionHandler(action, fn); } catch (_) {}
@@ -5640,7 +5702,10 @@
         }
       }
 
-      if (scopeKey) {
+      if (scopeKey && scopeKey !== activePlaybackScope) {
+        activePlaybackScope = scopeKey;
+        playHistory = [];
+      } else if (scopeKey) {
         activePlaybackScope = scopeKey;
       }
 
@@ -5849,18 +5914,30 @@
     }
 
     function playPrev() {
-      // In mix mode, go back through actual listening history first
+      const queue = getScopeQueueIds(activePlaybackScope);
+      if (!queue.length) return;
+
+      // Stay strictly inside the selected scope (even if there is only 1 track)
+      if (queue.length === 1) {
+        if (currentTrackId === queue[0] && trackLoadedInEngine) {
+          seekToSeconds(0);
+        } else {
+          playTrack(queue[0], activePlaybackScope, { fromHistory: true });
+        }
+        return;
+      }
+
+      const queueSet = new Set(queue);
+      // In mix mode, only go back through history tracks that belong to the current scope
       if (isScopeMixEnabled(activePlaybackScope)) {
         while (playHistory.length) {
           const prevId = playHistory.pop();
-          if (getTrackById(prevId) && prevId !== currentTrackId) {
+          if (queueSet.has(prevId) && getTrackById(prevId) && prevId !== currentTrackId) {
             playTrack(prevId, activePlaybackScope, { fromHistory: true });
             return;
           }
         }
       }
-      const queue = getScopeQueueIds(activePlaybackScope);
-      if (!queue.length) return;
       const idx = queue.indexOf(currentTrackId);
       const prevIdx = idx <= 0 ? queue.length - 1 : idx - 1;
       playTrack(queue[prevIdx], activePlaybackScope, { fromHistory: true });
@@ -5877,14 +5954,20 @@
         if (dur > 0 && next > dur - 0.5) next = Math.max(0, dur - 0.5);
         ytPlayer.seekTo(next, true);
         document.getElementById('timeCur').textContent = formatTime(next);
-        if (dur > 0) document.getElementById('seekBar').value = (next / dur) * 100;
+        if (dur > 0) {
+          document.getElementById('seekBar').value = (next / dur) * 100;
+          updateMediaSessionPosition(next, dur, true);
+        }
       } else if (track.sourceType !== 'youtube' && isFinite(audioEl.duration)) {
         const dur = audioEl.duration || 0;
         let next = (audioEl.currentTime || 0) + deltaSec;
         next = Math.max(0, Math.min(dur, next));
         audioEl.currentTime = next;
         document.getElementById('timeCur').textContent = formatTime(next);
-        if (dur > 0) document.getElementById('seekBar').value = (next / dur) * 100;
+        if (dur > 0) {
+          document.getElementById('seekBar').value = (next / dur) * 100;
+          updateMediaSessionPosition(next, dur, true);
+        }
       }
     }
 
@@ -5937,6 +6020,9 @@
         const seekBar = document.getElementById('seekBar');
         if (dur > 0 && !seekBar._dragging) {
           seekBar.value = (cur / dur) * 100;
+        }
+        if (dur > 0) {
+          updateMediaSessionPosition(cur, dur, false);
         }
       }, 450);
     }
