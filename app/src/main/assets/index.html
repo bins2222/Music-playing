@@ -2269,7 +2269,6 @@
           <button class="ctrl-btn" id="btnPrev" title="이전 곡">⏮</button>
           <button class="ctrl-seek-10" id="btnBack10" title="10초 뒤로">-10s</button>
           <button class="ctrl-btn ctrl-play" id="btnPlayPause" title="재생/일시정지">▶</button>
-          <button class="ctrl-seek-10" id="btnFwd10" title="10초 앞으로">+10s</button>
           <button class="ctrl-btn" id="btnNext" title="다음 곡">⏭</button>
         </div>
         <div class="seek-row">
@@ -5917,13 +5916,9 @@
       const queue = getScopeQueueIds(activePlaybackScope);
       if (!queue.length) return;
 
-      // Stay strictly inside the selected scope (even if there is only 1 track)
+      // Stay strictly inside the selected scope: in a 1-track folder, re-select that same track
       if (queue.length === 1) {
-        if (currentTrackId === queue[0] && trackLoadedInEngine) {
-          seekToSeconds(0);
-        } else {
-          playTrack(queue[0], activePlaybackScope, { fromHistory: true });
-        }
+        playTrack(queue[0], activePlaybackScope, { fromHistory: true });
         return;
       }
 
@@ -9942,7 +9937,6 @@
     document.getElementById('btnNext').addEventListener('click', () => playNext(false));
     document.getElementById('btnPrev').addEventListener('click', playPrev);
     document.getElementById('btnBack10').addEventListener('click', () => seekBy(-10));
-    document.getElementById('btnFwd10').addEventListener('click', () => seekBy(10));
     document.getElementById('undoToastBtn').addEventListener('click', executeUndo);
     document.getElementById('undoToastCloseBtn').addEventListener('click', dismissUndoToast);
 
