@@ -59,8 +59,8 @@ class MainActivity : AppCompatActivity() {
                 artist,
                 playing,
                 desired,
-                MediaBridge.lastPositionMs,
-                MediaBridge.lastDurationMs
+                MediaBridge.lastPositionMs.toDouble(),
+                MediaBridge.lastDurationMs.toDouble()
             )
         }
 
@@ -70,20 +70,24 @@ class MainActivity : AppCompatActivity() {
             artist: String,
             playing: Boolean,
             desired: Boolean,
-            positionMs: Long,
-            durationMs: Long
+            positionMs: Double,
+            durationMs: Double
         ) {
+            val safePosMs = if (positionMs.isFinite()) positionMs.toLong().coerceAtLeast(0L) else 0L
+            val safeDurMs = if (durationMs.isFinite()) durationMs.toLong().coerceAtLeast(0L) else 0L
+
             runOnUiThread {
                 val wasPlaying = MediaBridge.lastPlaying
                 val metaChanged = MediaBridge.lastTitle != title ||
                     MediaBridge.lastArtist != artist ||
-                    MediaBridge.lastPlaying != playing
+                    MediaBridge.lastPlaying != playing ||
+                    MediaBridge.lastDurationMs != safeDurMs
 
                 MediaBridge.lastTitle = title
                 MediaBridge.lastArtist = artist
                 MediaBridge.lastPlaying = playing
-                MediaBridge.lastPositionMs = positionMs.coerceAtLeast(0L)
-                MediaBridge.lastDurationMs = durationMs.coerceAtLeast(0L)
+                MediaBridge.lastPositionMs = safePosMs
+                MediaBridge.lastDurationMs = safeDurMs
 
                 if (playing) {
                     pausedByExternalAudio = false
@@ -399,7 +403,7 @@ class MainActivity : AppCompatActivity() {
                     }
                   }
                 } catch (e) {}
-              }, 450);
+              }, 500);
             })();
         """.trimIndent()
         webView.evaluateJavascript(js, null)
@@ -407,11 +411,12 @@ class MainActivity : AppCompatActivity() {
 
     private fun handleSeekTo(posMs: Long) {
         if (!::webView.isInitialized) return
-        val sec = (posMs.coerceAtLeast(0L) / 1000.0)
-        MediaBridge.lastPositionMs = posMs.coerceAtLeast(0L)
+        val safePos = posMs.coerceAtLeast(0L)
+        val sec = safePos / 1000.0
+        MediaBridge.lastPositionMs = safePos
         MediaBridge.serviceInstance?.refreshPositionOnly()
         webView.evaluateJavascript(
-            "(function(){try{if(typeof seekToSeconds==='function'){seekToSeconds($sec);}}catch(e){}})()",
+            "(function(){try{if(typeof seekToSeconds==='function'){seekToSeconds($sec);}else if(typeof ytPlayer!=='undefined'&&ytPlayer&&typeof ytPlayer.seekTo==='function'){ytPlayer.seekTo($sec,true);}else if(typeof audioEl!=='undefined'&&audioEl){audioEl.currentTime=$sec;}}catch(e){}})()",
             null
         )
     }
@@ -450,14 +455,17 @@ class MainActivity : AppCompatActivity() {
                 )
             }
             "rewind10" -> {
+                val nextMs = (MediaBridge.lastPositionMs - 10_000L).coerceAtLeast(0L)
+                MediaBridge.lastPositionMs = nextMs
+                MediaBridge.serviceInstance?.refreshPositionOnly()
                 webView.evaluateJavascript(
-                    "(function(){try{if(typeof seekBy==='function'){seekBy(-10);}}catch(e){}})()",
+                    "(function(){try{if(typeof seekBy==='function'){seekBy(-10);}else if(typeof ytPlayer!=='undefined'&&ytPlayer&&typeof ytPlayer.getCurrentTime==='function'){ytPlayer.seekTo(Math.max(0,(ytPlayer.getCurrentTime()||0)-10),true);}else if(typeof audioEl!=='undefined'&&audioEl){audioEl.currentTime=Math.max(0,(audioEl.currentTime||0)-10);}}catch(e){}})()",
                     null
                 )
             }
             "forward10" -> {
                 webView.evaluateJavascript(
-                    "(function(){try{if(typeof seekBy==='function'){seekBy(10);}}catch(e){}})()",
+                    "(function(){try{if(typeof seekBy==='function'){seekBy(10);}else if(typeof ytPlayer!=='undefined'&&ytPlayer&&typeof ytPlayer.getCurrentTime==='function'){ytPlayer.seekTo((ytPlayer.getCurrentTime()||0)+10,true);}else if(typeof audioEl!=='undefined'&&audioEl){audioEl.currentTime=(audioEl.currentTime||0)+10;}}catch(e){}})()",
                     null
                 )
             }
@@ -465,7 +473,7 @@ class MainActivity : AppCompatActivity() {
                 MediaBridge.lastPositionMs = 0L
                 MediaBridge.serviceInstance?.refreshPositionOnly()
                 webView.evaluateJavascript(
-                    "(function(){try{if(typeof seekToSeconds==='function'){seekToSeconds(0);}}catch(e){}})()",
+                    "(function(){try{if(typeof seekToSeconds==='function'){seekToSeconds(0);}else if(typeof ytPlayer!=='undefined'&&ytPlayer&&typeof ytPlayer.seekTo==='function'){ytPlayer.seekTo(0,true);}else if(typeof audioEl!=='undefined'&&audioEl){audioEl.currentTime=0;}}catch(e){}})()",
                     null
                 )
             }
