@@ -555,6 +555,9 @@
     .track-card {
       background: var(--bg-card);
       cursor: pointer;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 11px 14px;
@@ -957,32 +960,37 @@
     }
     .np-queue-pill:hover { background: rgba(59, 130, 246, 0.28); color: #fff; }
 
-    /* Sidebar Tree Drag Handle (Playlists, Artists & Groups) */
-    .side-drag-handle {
-      width: 22px;
-      height: 26px;
-      display: inline-grid;
-      place-items: center;
-      color: var(--text-dim);
-      opacity: 0.48;
-      font-size: 0.92rem;
-      cursor: grab;
-      user-select: none;
-      -webkit-user-select: none;
-      touch-action: none;
-      flex-shrink: 0;
-      margin-left: -4px;
-      border-radius: 5px;
+    /* Built-in Drag (Hidden Handles for Clean Visuals) */
+    .side-drag-handle,
+    .drag-handle {
+      display: none !important;
     }
     .side-item:hover .side-drag-handle,
-    .side-group-head:hover .side-drag-handle { opacity: 0.95; }
-    .side-drag-handle:active { cursor: grabbing; }
+    .side-group-head:hover .side-drag-handle { opacity: 1; background: rgba(255, 255, 255, 0.06); }
+    .side-drag-handle:active { cursor: grabbing; color: #fff; background: rgba(255, 46, 85, 0.22); }
+    .side-item, .side-group-head {
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
+    .side-item[data-tree-key],
+    .side-group[data-tree-key] > .side-group-head,
+    .track-play-icon {
+      touch-action: none;
+    }
     .side-item.dragging,
-    .side-group.dragging { opacity: 0.45; border-color: var(--accent); }
+    .side-group.dragging {
+      opacity: 0.85;
+      border-color: var(--accent);
+      background: rgba(255, 46, 85, 0.22);
+      box-shadow: 0 8px 22px rgba(255, 46, 85, 0.28);
+      transform: scale(1.015);
+      z-index: 5;
+    }
     .side-item.drag-over-top,
-    .side-group.drag-over-top { border-top: 2px solid var(--accent); }
+    .side-group.drag-over-top { border-top: 3px solid var(--accent); }
     .side-item.drag-over-bottom,
-    .side-group.drag-over-bottom { border-bottom: 2px solid var(--accent); }
+    .side-group.drag-over-bottom { border-bottom: 3px solid var(--accent); }
 
     /* Title Suggestion Chip & Modal Playlist Picker */
     .title-suggest-row {
@@ -9107,7 +9115,7 @@
       }
     });
 
-    // Unified Pointer-based Drag & Drop Reordering (Playlist & Library, Mouse & Touch, Smooth Edge Auto-Scroll)
+    // Unified Pointer-based Drag & Drop Reordering (0ms Instant Drag on Thumbnail, 180ms Hold Anywhere on Card + Generous Drop Targeting)
     function setupTrackDragAndDrop({ containerId, isBlocked, onReorder }) {
       const container = document.getElementById(containerId);
       if (!container) return;
@@ -9118,6 +9126,22 @@
       let activeDragPointerId = null;
       let lastClientY = 0;
       let autoScrollRaf = null;
+      let holdTimer = null;
+      let holdStartX = 0;
+      let holdStartY = 0;
+      let pendingCard = null;
+      let pendingPtrId = null;
+      let pendingInstant = false;
+
+      function clearPending() {
+        if (holdTimer) {
+          clearTimeout(holdTimer);
+          holdTimer = null;
+        }
+        pendingCard = null;
+        pendingPtrId = null;
+        pendingInstant = false;
+      }
 
       function clearIndicators() {
         container.querySelectorAll('.track-card').forEach(c => {
@@ -9129,34 +9153,39 @@
         clearIndicators();
         const cards = Array.from(container.querySelectorAll('.track-card[data-card-id]'));
         if (!cards.length) return;
-        let found = false;
+        const firstRect = cards[0].getBoundingClientRect();
+        const lastRect = cards[cards.length - 1].getBoundingClientRect();
+        if (clientY <= firstRect.top + firstRect.height * 0.55) {
+          dropTargetId = cards[0].dataset.cardId;
+          dropPosition = 'before';
+          cards[0].classList.add('drag-over-top');
+          return;
+        }
+        if (clientY >= lastRect.bottom - lastRect.height * 0.55) {
+          dropTargetId = cards[cards.length - 1].dataset.cardId;
+          dropPosition = 'after';
+          cards[cards.length - 1].classList.add('drag-over-bottom');
+          return;
+        }
+        let bestCard = null;
+        let bestDist = Infinity;
         for (const c of cards) {
           const rect = c.getBoundingClientRect();
-          if (clientY >= rect.top && clientY <= rect.bottom) {
-            const mid = rect.top + rect.height / 2;
-            dropTargetId = c.dataset.cardId;
-            if (clientY < mid) {
-              dropPosition = 'before';
-              c.classList.add('drag-over-top');
-            } else {
-              dropPosition = 'after';
-              c.classList.add('drag-over-bottom');
-            }
-            found = true;
-            break;
+          const mid = rect.top + rect.height / 2;
+          const dist = Math.abs(clientY - mid);
+          if (dist < bestDist) {
+            bestDist = dist;
+            bestCard = { el: c, mid };
           }
         }
-        if (!found) {
-          const firstRect = cards[0].getBoundingClientRect();
-          const lastRect = cards[cards.length - 1].getBoundingClientRect();
-          if (clientY < firstRect.top) {
-            dropTargetId = cards[0].dataset.cardId;
+        if (bestCard) {
+          dropTargetId = bestCard.el.dataset.cardId;
+          if (clientY < bestCard.mid) {
             dropPosition = 'before';
-            cards[0].classList.add('drag-over-top');
-          } else if (clientY > lastRect.bottom) {
-            dropTargetId = cards[cards.length - 1].dataset.cardId;
+            bestCard.el.classList.add('drag-over-top');
+          } else {
             dropPosition = 'after';
-            cards[cards.length - 1].classList.add('drag-over-bottom');
+            bestCard.el.classList.add('drag-over-bottom');
           }
         }
       }
@@ -9174,12 +9203,12 @@
           return;
         }
         const rect = container.getBoundingClientRect();
-        const edge = 52;
+        const edge = 60;
         let delta = 0;
         if (lastClientY < rect.top + edge) {
-          delta = -Math.max(4, Math.round(((rect.top + edge - lastClientY) / edge) * 14));
+          delta = -Math.max(4, Math.round(((rect.top + edge - lastClientY) / edge) * 16));
         } else if (lastClientY > rect.bottom - edge) {
-          delta = Math.max(4, Math.round(((lastClientY - (rect.bottom - edge)) / edge) * 14));
+          delta = Math.max(4, Math.round(((lastClientY - (rect.bottom - edge)) / edge) * 16));
         }
         if (delta !== 0) {
           const prev = container.scrollTop;
@@ -9191,36 +9220,84 @@
         autoScrollRaf = requestAnimationFrame(stepAutoScroll);
       }
 
-      container.addEventListener('pointerdown', (e) => {
-        if (e.button && e.button !== 0) return;
-        const handle = e.target.closest('.drag-handle');
-        if (!handle || (isBlocked && isBlocked())) return;
-        const card = handle.closest('.track-card[data-card-id]');
-        if (!card) return;
-
-        e.preventDefault();
-        e.stopPropagation();
+      function beginTrackDrag(card, pointerId, clientY) {
+        clearPending();
         isDraggingTrack = true;
         dragCard = card;
         dragFromId = card.dataset.cardId;
         dropTargetId = dragFromId;
-        activeDragPointerId = e.pointerId;
-        lastClientY = e.clientY;
+        activeDragPointerId = pointerId;
+        lastClientY = clientY;
         card.classList.add('dragging');
-        try { handle.setPointerCapture(e.pointerId); } catch (_) {}
+        try { card.setPointerCapture(pointerId); } catch (_) {}
+        updateDropTarget(clientY);
         stopAutoScroll();
         autoScrollRaf = requestAnimationFrame(stepAutoScroll);
+      }
+
+      container.addEventListener('pointerdown', (e) => {
+        if (e.button && e.button !== 0) return;
+        if (isBlocked && isBlocked()) return;
+        const card = e.target.closest('.track-card[data-card-id]');
+        if (!card) return;
+
+        // 0ms instant drag when pressing & moving on the thumbnail/play icon
+        const thumb = e.target.closest('.track-play-icon');
+        if (thumb) {
+          clearPending();
+          pendingCard = card;
+          pendingPtrId = e.pointerId;
+          pendingInstant = true;
+          holdStartX = e.clientX;
+          holdStartY = e.clientY;
+          lastClientY = e.clientY;
+          return;
+        }
+
+        // Pressing anywhere else on the card (excluding buttons/links/tags): 180ms hold starts drag so scrolling stays smooth
+        if (e.target.closest('button, a, .tag-chip, .hold-del')) return;
+        clearPending();
+        pendingCard = card;
+        pendingPtrId = e.pointerId;
+        pendingInstant = false;
+        holdStartX = e.clientX;
+        holdStartY = e.clientY;
+        lastClientY = e.clientY;
+        holdTimer = setTimeout(() => {
+          holdTimer = null;
+          if (!pendingCard) return;
+          beginTrackDrag(pendingCard, pendingPtrId, lastClientY);
+        }, 180);
       });
 
-      container.addEventListener('pointermove', (e) => {
+      function handleTrackMove(e) {
+        if (pendingCard && (pendingPtrId === null || e.pointerId === pendingPtrId)) {
+          lastClientY = e.clientY;
+          const dist = Math.hypot(e.clientX - holdStartX, e.clientY - holdStartY);
+          if (pendingInstant) {
+            if (dist > 6) {
+              e.preventDefault();
+              beginTrackDrag(pendingCard, pendingPtrId, e.clientY);
+            }
+          } else if (dist > 10) {
+            clearPending();
+          }
+          return;
+        }
         if (!isDraggingTrack || !dragCard) return;
         if (activeDragPointerId !== null && e.pointerId !== activeDragPointerId) return;
         e.preventDefault();
         lastClientY = e.clientY;
         updateDropTarget(e.clientY);
-      });
+      }
+
+      container.addEventListener('pointermove', handleTrackMove, { passive: false });
+      window.addEventListener('pointermove', handleTrackMove, { passive: false });
 
       function finishDrag(e) {
+        if (pendingCard && (!e || pendingPtrId === null || e.pointerId === pendingPtrId)) {
+          clearPending();
+        }
         if (!isDraggingTrack || !dragCard) return;
         if (e && activeDragPointerId !== null && e.pointerId !== activeDragPointerId) return;
         stopAutoScroll();
@@ -9233,6 +9310,7 @@
 
         isDraggingTrack = false;
         lastDragEndTime = Date.now();
+        armPostReleaseClickSuppression(320);
         dragCard = null;
         dragFromId = null;
         dropTargetId = null;
@@ -9290,7 +9368,7 @@
       }
     });
 
-    // Unified Sidebar Tree Drag & Drop Reordering (Playlist & Artist Sidebars — Groups + Items Mixed)
+    // Unified Sidebar Tree Drag & Drop Reordering (0ms Instant Drag Anywhere on Item/Group + Generous Drop Targeting)
     function setupSidebarTreeDrag({ sidebarId, getOrderMap, onAfterReorder }) {
       const sidebar = document.getElementById(sidebarId);
       if (!sidebar) return;
@@ -9302,6 +9380,15 @@
       let dragPtrId = null;
       let lastClientY = 0;
       let autoScrollRaf = null;
+      let startX = 0;
+      let startY = 0;
+      let armedItem = null;
+      let armedPtrId = null;
+
+      function clearArmed() {
+        armedItem = null;
+        armedPtrId = null;
+      }
 
       function clearInd() {
         sidebar.querySelectorAll('[data-tree-key]').forEach(el => {
@@ -9318,33 +9405,39 @@
         clearInd();
         const siblings = getSiblings();
         if (!siblings.length) return;
-        let found = false;
+        const firstRect = siblings[0].getBoundingClientRect();
+        const lastRect = siblings[siblings.length - 1].getBoundingClientRect();
+        if (clientY <= firstRect.top + firstRect.height * 0.55) {
+          targetKey = siblings[0].dataset.treeKey;
+          dropPos = 'before';
+          siblings[0].classList.add('drag-over-top');
+          return;
+        }
+        if (clientY >= lastRect.bottom - lastRect.height * 0.55) {
+          targetKey = siblings[siblings.length - 1].dataset.treeKey;
+          dropPos = 'after';
+          siblings[siblings.length - 1].classList.add('drag-over-bottom');
+          return;
+        }
+        let bestEl = null;
+        let bestDist = Infinity;
         for (const el of siblings) {
           const rect = el.getBoundingClientRect();
-          if (clientY >= rect.top && clientY <= rect.bottom) {
-            targetKey = el.dataset.treeKey;
-            if (clientY < rect.top + rect.height / 2) {
-              dropPos = 'before';
-              el.classList.add('drag-over-top');
-            } else {
-              dropPos = 'after';
-              el.classList.add('drag-over-bottom');
-            }
-            found = true;
-            break;
+          const mid = rect.top + rect.height / 2;
+          const dist = Math.abs(clientY - mid);
+          if (dist < bestDist) {
+            bestDist = dist;
+            bestEl = { el, mid };
           }
         }
-        if (!found) {
-          const firstRect = siblings[0].getBoundingClientRect();
-          const lastRect = siblings[siblings.length - 1].getBoundingClientRect();
-          if (clientY < firstRect.top) {
-            targetKey = siblings[0].dataset.treeKey;
+        if (bestEl) {
+          targetKey = bestEl.el.dataset.treeKey;
+          if (clientY < bestEl.mid) {
             dropPos = 'before';
-            siblings[0].classList.add('drag-over-top');
-          } else if (clientY > lastRect.bottom) {
-            targetKey = siblings[siblings.length - 1].dataset.treeKey;
+            bestEl.el.classList.add('drag-over-top');
+          } else {
             dropPos = 'after';
-            siblings[siblings.length - 1].classList.add('drag-over-bottom');
+            bestEl.el.classList.add('drag-over-bottom');
           }
         }
       }
@@ -9362,12 +9455,12 @@
           return;
         }
         const rect = sidebar.getBoundingClientRect();
-        const edge = 44;
+        const edge = 52;
         let delta = 0;
         if (lastClientY < rect.top + edge) {
-          delta = -Math.max(3, Math.round(((rect.top + edge - lastClientY) / edge) * 12));
+          delta = -Math.max(4, Math.round(((rect.top + edge - lastClientY) / edge) * 14));
         } else if (lastClientY > rect.bottom - edge) {
-          delta = Math.max(3, Math.round(((lastClientY - (rect.bottom - edge)) / edge) * 12));
+          delta = Math.max(4, Math.round(((lastClientY - (rect.bottom - edge)) / edge) * 14));
         }
         if (delta !== 0) {
           const prev = sidebar.scrollTop;
@@ -9377,36 +9470,59 @@
         autoScrollRaf = requestAnimationFrame(stepAutoScroll);
       }
 
-      sidebar.addEventListener('pointerdown', (e) => {
-        if (e.button && e.button !== 0) return;
-        const handle = e.target.closest('.side-drag-handle');
-        if (!handle) return;
-        const item = handle.closest('[data-tree-key]');
-        if (!item) return;
-
-        e.preventDefault();
-        e.stopPropagation();
+      function beginSideDrag(item, pointerId, clientY) {
+        clearArmed();
         isDraggingTrack = true;
         dragKey = item.dataset.treeKey;
         dragParent = item.dataset.treeParent || 'ROOT';
         dragItemEl = item;
         targetKey = dragKey;
-        dragPtrId = e.pointerId;
-        lastClientY = e.clientY;
+        dragPtrId = pointerId;
+        lastClientY = clientY;
         item.classList.add('dragging');
-        try { handle.setPointerCapture(e.pointerId); } catch (_) {}
+        try { item.setPointerCapture(pointerId); } catch (_) {}
+        updateTarget(clientY);
         stopAutoScroll();
         autoScrollRaf = requestAnimationFrame(stepAutoScroll);
+      }
+
+      sidebar.addEventListener('pointerdown', (e) => {
+        if (e.button && e.button !== 0) return;
+        const item = e.target.closest('[data-tree-key]');
+        if (!item) return;
+        if (e.target.closest('button, .hold-del')) return;
+        if (item.classList.contains('side-group') && !e.target.closest('.side-group-head')) return;
+
+        // Instant arm: 0ms hold delay — starts dragging the moment finger moves > 6px
+        armedItem = item;
+        armedPtrId = e.pointerId;
+        startX = e.clientX;
+        startY = e.clientY;
+        lastClientY = e.clientY;
       });
 
-      sidebar.addEventListener('pointermove', (e) => {
+      function handleSideMove(e) {
+        if (armedItem && (armedPtrId === null || e.pointerId === armedPtrId)) {
+          lastClientY = e.clientY;
+          if (Math.hypot(e.clientX - startX, e.clientY - startY) > 6) {
+            e.preventDefault();
+            beginSideDrag(armedItem, armedPtrId, e.clientY);
+          }
+          return;
+        }
         if (!dragItemEl || (dragPtrId !== null && e.pointerId !== dragPtrId)) return;
         e.preventDefault();
         lastClientY = e.clientY;
         updateTarget(e.clientY);
-      });
+      }
+
+      sidebar.addEventListener('pointermove', handleSideMove, { passive: false });
+      window.addEventListener('pointermove', handleSideMove, { passive: false });
 
       function finishSideDrag(e) {
+        if (armedItem && (!e || armedPtrId === null || e.pointerId === armedPtrId)) {
+          clearArmed();
+        }
         if (!dragItemEl) return;
         if (e && dragPtrId !== null && e.pointerId !== dragPtrId) return;
         stopAutoScroll();
@@ -9420,6 +9536,7 @@
 
         isDraggingTrack = false;
         lastDragEndTime = Date.now();
+        armPostReleaseClickSuppression(320);
         dragItemEl = null;
         dragKey = null;
         targetKey = null;
@@ -9873,7 +9990,7 @@
 
     // Suppress Android Chrome long-press context menu on hold-to-delete buttons/chips
     document.addEventListener('contextmenu', (e) => {
-      if (e.target.closest('.hold-del[data-hold-action], .drag-handle, .side-drag-handle')) {
+      if (e.target.closest('.hold-del[data-hold-action], .drag-handle, .side-drag-handle, [data-tree-key], .track-card')) {
         e.preventDefault();
       }
     });
