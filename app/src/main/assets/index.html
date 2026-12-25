@@ -980,17 +980,29 @@
     }
     .side-item.dragging,
     .side-group.dragging {
-      opacity: 0.85;
-      border-color: var(--accent);
-      background: rgba(255, 46, 85, 0.22);
-      box-shadow: 0 8px 22px rgba(255, 46, 85, 0.28);
-      transform: scale(1.015);
-      z-index: 5;
+      opacity: 0.28;
+      border: 1px dashed var(--accent);
+      background: rgba(255, 46, 85, 0.08);
     }
     .side-item.drag-over-top,
     .side-group.drag-over-top { border-top: 3px solid var(--accent); }
     .side-item.drag-over-bottom,
     .side-group.drag-over-bottom { border-bottom: 3px solid var(--accent); }
+    .drag-ghost {
+      position: fixed;
+      top: 0;
+      left: 0;
+      margin: 0 !important;
+      pointer-events: none !important;
+      z-index: 9999;
+      opacity: 0.96;
+      border: 1.5px solid var(--accent) !important;
+      background: #252532 !important;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.58), 0 0 0 1px rgba(255, 46, 85, 0.35);
+      transform-origin: center center;
+      will-change: transform;
+      transition: none !important;
+    }
 
     /* Title Suggestion Chip & Modal Playlist Picker */
     .title-suggest-row {
@@ -1336,9 +1348,9 @@
     .drag-handle:active { cursor: grabbing; }
 
     .track-card.dragging {
-      opacity: 0.45;
-      border-color: var(--accent);
-      background: rgba(255, 46, 85, 0.14);
+      opacity: 0.25;
+      border: 1px dashed var(--accent);
+      background: rgba(255, 46, 85, 0.06);
     }
     .track-card.drag-over-top {
       border-top: 2px solid var(--accent);
@@ -9115,7 +9127,42 @@
       }
     });
 
-    // Unified Pointer-based Drag & Drop Reordering (0ms Instant Drag on Thumbnail, 180ms Hold Anywhere on Card + Generous Drop Targeting)
+    // Floating Drag Ghost (visually follows finger/cursor in real time)
+    let activeDragGhost = null;
+    let ghostOffsetY = 0;
+    let ghostBaseLeft = 0;
+
+    function createDragGhost(el, clientY) {
+      removeDragGhost();
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      const clone = el.cloneNode(true);
+      clone.classList.remove('dragging', 'drag-over-top', 'drag-over-bottom');
+      clone.classList.add('drag-ghost');
+      clone.style.width = `${rect.width}px`;
+      clone.style.height = `${rect.height}px`;
+      ghostBaseLeft = rect.left;
+      ghostOffsetY = clientY - rect.top;
+      const top = clientY - ghostOffsetY;
+      clone.style.transform = `translate3d(${ghostBaseLeft}px, ${top}px, 0) scale(1.025)`;
+      document.body.appendChild(clone);
+      activeDragGhost = clone;
+    }
+
+    function moveDragGhost(clientY) {
+      if (!activeDragGhost) return;
+      const top = clientY - ghostOffsetY;
+      activeDragGhost.style.transform = `translate3d(${ghostBaseLeft}px, ${top}px, 0) scale(1.025)`;
+    }
+
+    function removeDragGhost() {
+      if (activeDragGhost) {
+        activeDragGhost.remove();
+        activeDragGhost = null;
+      }
+    }
+
+    // Unified Pointer-based Drag & Drop Reordering (Mouse: 0ms Anywhere | Touch: 0ms on Thumbnail, 180ms Hold Anywhere + Touchmove Scroll-Lock)
     function setupTrackDragAndDrop({ containerId, isBlocked, onReorder }) {
       const container = document.getElementById(containerId);
       if (!container) return;
@@ -9228,12 +9275,26 @@
         dropTargetId = dragFromId;
         activeDragPointerId = pointerId;
         lastClientY = clientY;
+        createDragGhost(card, clientY);
         card.classList.add('dragging');
+        try { if (navigator.vibrate) navigator.vibrate(14); } catch (_) {}
         try { card.setPointerCapture(pointerId); } catch (_) {}
         updateDropTarget(clientY);
         stopAutoScroll();
         autoScrollRaf = requestAnimationFrame(stepAutoScroll);
       }
+
+      // Block Android WebView native scroll once track drag is active
+      container.addEventListener('touchmove', (e) => {
+        if (isDraggingTrack && dragCard) {
+          e.preventDefault();
+          if (e.touches && e.touches[0]) {
+            lastClientY = e.touches[0].clientY;
+            moveDragGhost(lastClientY);
+            updateDropTarget(lastClientY);
+          }
+        }
+      }, { passive: false });
 
       container.addEventListener('pointerdown', (e) => {
         if (e.button && e.button !== 0) return;
@@ -9241,9 +9302,9 @@
         const card = e.target.closest('.track-card[data-card-id]');
         if (!card) return;
 
-        // 0ms instant drag when pressing & moving on the thumbnail/play icon
+        // 0ms instant drag on thumbnail (touch & mouse) OR anywhere on card with mouse
         const thumb = e.target.closest('.track-play-icon');
-        if (thumb) {
+        if (thumb || (e.pointerType === 'mouse' && !e.target.closest('button, a, .tag-chip, .hold-del'))) {
           clearPending();
           pendingCard = card;
           pendingPtrId = e.pointerId;
@@ -9254,7 +9315,7 @@
           return;
         }
 
-        // Pressing anywhere else on the card (excluding buttons/links/tags): 180ms hold starts drag so scrolling stays smooth
+        // Touch on card body (excluding buttons/links/tags): 180ms hold locks scroll & starts drag
         if (e.target.closest('button, a, .tag-chip, .hold-del')) return;
         clearPending();
         pendingCard = card;
@@ -9288,6 +9349,7 @@
         if (activeDragPointerId !== null && e.pointerId !== activeDragPointerId) return;
         e.preventDefault();
         lastClientY = e.clientY;
+        moveDragGhost(e.clientY);
         updateDropTarget(e.clientY);
       }
 
@@ -9301,6 +9363,7 @@
         if (!isDraggingTrack || !dragCard) return;
         if (e && activeDragPointerId !== null && e.pointerId !== activeDragPointerId) return;
         stopAutoScroll();
+        removeDragGhost();
         clearIndicators();
         dragCard.classList.remove('dragging');
 
@@ -9479,6 +9542,7 @@
         targetKey = dragKey;
         dragPtrId = pointerId;
         lastClientY = clientY;
+        createDragGhost(item, clientY);
         item.classList.add('dragging');
         try { item.setPointerCapture(pointerId); } catch (_) {}
         updateTarget(clientY);
@@ -9513,6 +9577,7 @@
         if (!dragItemEl || (dragPtrId !== null && e.pointerId !== dragPtrId)) return;
         e.preventDefault();
         lastClientY = e.clientY;
+        moveDragGhost(e.clientY);
         updateTarget(e.clientY);
       }
 
@@ -9526,6 +9591,7 @@
         if (!dragItemEl) return;
         if (e && dragPtrId !== null && e.pointerId !== dragPtrId) return;
         stopAutoScroll();
+        removeDragGhost();
         clearInd();
         dragItemEl.classList.remove('dragging');
         const fromK = dragKey;
