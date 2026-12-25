@@ -153,6 +153,20 @@ class MusicForegroundService : Service() {
         return START_STICKY
     }
 
+    private fun detachForegroundKeepNotification() {
+        if (!isInForeground) return
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                stopForeground(STOP_FOREGROUND_DETACH)
+            } else {
+                @Suppress("DEPRECATION")
+                stopForeground(false)
+            }
+            isInForeground = false
+        } catch (_: Exception) {
+        }
+    }
+
     private fun enterForeground(notification: Notification): Boolean {
         return try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
@@ -165,6 +179,10 @@ class MusicForegroundService : Service() {
                 startForeground(NOTIF_ID, notification)
             }
             isInForeground = true
+            // Detach immediately so the notification can be swiped away even while playing
+            detachForegroundKeepNotification()
+            val nm = getSystemService(NotificationManager::class.java)
+            nm?.notify(NOTIF_ID, notification)
             true
         } catch (_: Exception) {
             false
@@ -221,26 +239,9 @@ class MusicForegroundService : Service() {
             mediaSession?.isActive = true
             updateSessionMetadataAndState(forceMeta = true)
             val notification = buildNotification()
-            if (MediaBridge.lastPlaying) {
-                if (!isInForeground) {
-                    enterForeground(notification)
-                } else {
-                    val nm = getSystemService(NotificationManager::class.java)
-                    nm?.notify(NOTIF_ID, notification)
-                }
-            } else {
-                if (isInForeground) {
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-                        stopForeground(STOP_FOREGROUND_DETACH)
-                    } else {
-                        @Suppress("DEPRECATION")
-                        stopForeground(false)
-                    }
-                    isInForeground = false
-                }
-                val nm = getSystemService(NotificationManager::class.java)
-                nm?.notify(NOTIF_ID, notification)
-            }
+            detachForegroundKeepNotification()
+            val nm = getSystemService(NotificationManager::class.java)
+            nm?.notify(NOTIF_ID, notification)
         } catch (_: Exception) {
         }
     }
