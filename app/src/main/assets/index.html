@@ -957,15 +957,15 @@
     }
     .np-queue-pill:hover { background: rgba(59, 130, 246, 0.28); color: #fff; }
 
-    /* Sidebar Playlist Drag Handle */
+    /* Sidebar Tree Drag Handle (Playlists, Artists & Groups) */
     .side-drag-handle {
-      width: 18px;
-      height: 24px;
+      width: 22px;
+      height: 26px;
       display: inline-grid;
       place-items: center;
       color: var(--text-dim);
-      opacity: 0.45;
-      font-size: 0.88rem;
+      opacity: 0.48;
+      font-size: 0.92rem;
       cursor: grab;
       user-select: none;
       -webkit-user-select: none;
@@ -974,11 +974,15 @@
       margin-left: -4px;
       border-radius: 5px;
     }
-    .side-item:hover .side-drag-handle { opacity: 0.9; }
+    .side-item:hover .side-drag-handle,
+    .side-group-head:hover .side-drag-handle { opacity: 0.95; }
     .side-drag-handle:active { cursor: grabbing; }
-    .side-item.dragging { opacity: 0.45; border-color: var(--accent); }
-    .side-item.drag-over-top { border-top: 2px solid var(--accent); }
-    .side-item.drag-over-bottom { border-bottom: 2px solid var(--accent); }
+    .side-item.dragging,
+    .side-group.dragging { opacity: 0.45; border-color: var(--accent); }
+    .side-item.drag-over-top,
+    .side-group.drag-over-top { border-top: 2px solid var(--accent); }
+    .side-item.drag-over-bottom,
+    .side-group.drag-over-bottom { border-bottom: 2px solid var(--accent); }
 
     /* Title Suggestion Chip & Modal Playlist Picker */
     .title-suggest-row {
@@ -3783,6 +3787,8 @@
       quickTags: [],
       artistGroups: [],
       playlistGroups: [],
+      artistTreeOrder: {},
+      playlistTreeOrder: {},
       prefs: {
         volume: 80,
         holdLearned: false,
@@ -4080,6 +4086,8 @@
       }
       if (!Array.isArray(state.artistGroups)) state.artistGroups = [];
       if (!Array.isArray(state.playlistGroups)) state.playlistGroups = [];
+      if (!state.artistTreeOrder || typeof state.artistTreeOrder !== 'object') state.artistTreeOrder = {};
+      if (!state.playlistTreeOrder || typeof state.playlistTreeOrder !== 'object') state.playlistTreeOrder = {};
       for (const ag of state.artistGroups) {
         ag.artists = Array.isArray(ag.artists) ? ag.artists : [];
       }
@@ -4218,6 +4226,33 @@
         flattenGroupTree(groups, g.id, depth + 1, out, seen);
       }
       return out;
+    }
+
+    function getOrderedChildren(orderMap, parentKey, defaultEntries) {
+      if (!orderMap || !Array.isArray(orderMap[parentKey]) || !orderMap[parentKey].length) {
+        return defaultEntries;
+      }
+      const rank = new Map();
+      orderMap[parentKey].forEach((k, idx) => {
+        if (!rank.has(k)) rank.set(k, idx);
+      });
+      return defaultEntries
+        .map((entry, idx) => ({ entry, idx, r: rank.has(entry.key) ? rank.get(entry.key) : (1000000 + idx) }))
+        .sort((a, b) => a.r - b.r || a.idx - b.idx)
+        .map(x => x.entry);
+    }
+
+    function reorderTreeChildren(orderMap, parentKey, currentKeys, fromKey, toKey, position) {
+      const keys = currentKeys.slice();
+      const fromIdx = keys.indexOf(fromKey);
+      if (fromIdx === -1) return null;
+      const [moved] = keys.splice(fromIdx, 1);
+      let insertIdx = keys.indexOf(toKey);
+      if (insertIdx === -1) return null;
+      if (position === 'after') insertIdx++;
+      keys.splice(insertIdx, 0, moved);
+      orderMap[parentKey] = keys;
+      return keys;
     }
 
     /* --- Universal Normalization + Word-Prefix / Hangul Jamo IME / Choseong Engine --- */
@@ -4914,6 +4949,8 @@
           state.quickTags = Array.isArray(parsed.quickTags) ? parsed.quickTags : [];
           state.artistGroups = Array.isArray(parsed.artistGroups) ? parsed.artistGroups : [];
           state.playlistGroups = Array.isArray(parsed.playlistGroups) ? parsed.playlistGroups : [];
+          state.artistTreeOrder = (parsed.artistTreeOrder && typeof parsed.artistTreeOrder === 'object') ? parsed.artistTreeOrder : {};
+          state.playlistTreeOrder = (parsed.playlistTreeOrder && typeof parsed.playlistTreeOrder === 'object') ? parsed.playlistTreeOrder : {};
           const p = parsed.prefs || {};
           state.prefs = {
             volume: typeof p.volume === 'number' ? p.volume : 80,
@@ -5996,12 +6033,12 @@
         pl.trackIds = pl.trackIds.filter(id => !!getTrackById(id));
       }
 
-      const renderPlItem = (pl, groupId = '') => {
+      const renderPlItem = (pl, parentKey = 'ROOT') => {
         const isActive = pl.id === state.selectedPlaylistId;
         return `
-          <div class="side-item ${isActive ? 'active' : ''}" data-pl-id="${escapeHtml(pl.id)}" data-pl-group="${escapeHtml(groupId)}">
+          <div class="side-item ${isActive ? 'active' : ''}" data-pl-id="${escapeHtml(pl.id)}" data-tree-parent="${escapeHtml(parentKey)}" data-tree-key="p:${escapeHtml(pl.id)}">
             <div class="side-item-left">
-              <span class="side-drag-handle" title="끌어서 플리 순서 변경">⠿</span>
+              <span class="side-drag-handle" title="끌어서 순서 변경">⠿</span>
               <span>🎧</span>
               <span class="side-name-text">${escapeHtml(pl.name)}</span>
             </div>
@@ -6017,23 +6054,35 @@
         for (const id of (pg.playlistIds || [])) groupedPlIds.add(id);
       }
 
-      const renderPgSideNode = (pg, depth = 0) => {
+      const getOrderedPgEntries = (pg) => {
         const childPgs = getChildGroups(state.playlistGroups, pg.id);
         const descPlIds = getPlaylistGroupDescendantPlaylistIds(pg.id);
         const directPls = (pg.playlistIds || [])
           .filter(id => !descPlIds.has(id))
           .map(id => state.playlists.find(p => p.id === id))
           .filter(Boolean);
+        const defaults = [
+          ...childPgs.map(c => ({ type: 'group', key: `g:${c.id}`, group: c })),
+          ...directPls.map(p => ({ type: 'pl', key: `p:${p.id}`, pl: p }))
+        ];
+        return getOrderedChildren(state.playlistTreeOrder, pg.id, defaults);
+      };
+
+      const renderPgSideNode = (pg, depth = 0, parentKey = 'ROOT') => {
+        const orderedEntries = getOrderedPgEntries(pg);
         const totalPlCount = getPlaylistGroupAllPlaylistIds(pg.id).size;
         const isCollapsed = !!pg.collapsed;
-        const innerHtml =
-          childPgs.map(c => renderPgSideNode(c, depth + 1)).join('') +
-          directPls.map(p => renderPlItem(p, pg.id)).join('');
+        const innerHtml = orderedEntries.map(entry => (
+          entry.type === 'group'
+            ? renderPgSideNode(entry.group, depth + 1, pg.id)
+            : renderPlItem(entry.pl, pg.id)
+        )).join('');
 
         return `
-          <div class="side-group ${depth > 0 ? 'is-sub' : ''}">
+          <div class="side-group ${depth > 0 ? 'is-sub' : ''}" data-tree-parent="${escapeHtml(parentKey)}" data-tree-key="g:${escapeHtml(pg.id)}">
             <div class="side-group-head" data-toggle-pg="${escapeHtml(pg.id)}">
               <div class="side-group-left">
+                <span class="side-drag-handle" title="끌어서 순서 변경">⠿</span>
                 <button type="button" class="side-group-arrow" data-toggle-pg="${escapeHtml(pg.id)}">${isCollapsed ? '▸' : '▾'}</button>
                 <span>📁</span>
                 <span class="side-name-text">${escapeHtml(pg.name)}</span>
@@ -6050,20 +6099,19 @@
       };
 
       const renderPgMobNode = (pg, depth = 0) => {
-        const childPgs = getChildGroups(state.playlistGroups, pg.id);
-        const descPlIds = getPlaylistGroupDescendantPlaylistIds(pg.id);
-        const directPls = (pg.playlistIds || [])
-          .filter(id => !descPlIds.has(id))
-          .map(id => state.playlists.find(p => p.id === id))
-          .filter(Boolean);
+        const orderedEntries = getOrderedPgEntries(pg);
         const isCollapsed = !!pg.collapsed;
         const prefix = depth > 0 ? '└ ' : '';
         let out = `<span class="mob-group-pill"><button class="chip" data-toggle-pg="${escapeHtml(pg.id)}" style="border-style:dashed;">${prefix}📁 ${escapeHtml(pg.name)} ${isCollapsed ? '▸' : '▾'}</button><button class="chip" data-manage-pg="${escapeHtml(pg.id)}" style="padding:5px 7px;" title="분류 관리">⚙</button></span>`;
         if (!isCollapsed) {
-          for (const c of childPgs) out += renderPgMobNode(c, depth + 1);
-          for (const pl of directPls) {
-            const isActive = pl.id === state.selectedPlaylistId;
-            out += `<button class="chip ${isActive ? 'active' : ''}" data-pl-id="${escapeHtml(pl.id)}">${depth > 0 ? '└ ' : ''}${escapeHtml(pl.name)} (${pl.trackIds.length})</button>`;
+          for (const entry of orderedEntries) {
+            if (entry.type === 'group') {
+              out += renderPgMobNode(entry.group, depth + 1);
+            } else {
+              const pl = entry.pl;
+              const isActive = pl.id === state.selectedPlaylistId;
+              out += `<button class="chip ${isActive ? 'active' : ''}" data-pl-id="${escapeHtml(pl.id)}">${depth > 0 ? '└ ' : ''}${escapeHtml(pl.name)} (${pl.trackIds.length})</button>`;
+            }
           }
         }
         return out;
@@ -6071,16 +6119,20 @@
 
       let sideHtml = '';
       let mobHtml = '';
-      for (const pg of getChildGroups(state.playlistGroups, null)) {
-        sideHtml += renderPgSideNode(pg, 0);
-        mobHtml += renderPgMobNode(pg, 0);
-      }
-
-      const ungroupedPls = state.playlists.filter(p => !groupedPlIds.has(p.id));
-      for (const pl of ungroupedPls) {
-        sideHtml += renderPlItem(pl);
-        const isActive = pl.id === state.selectedPlaylistId;
-        mobHtml += `<button class="chip ${isActive ? 'active' : ''}" data-pl-id="${escapeHtml(pl.id)}">${escapeHtml(pl.name)} (${pl.trackIds.length})</button>`;
+      const rootPlEntries = getOrderedChildren(state.playlistTreeOrder, 'ROOT', [
+        ...getChildGroups(state.playlistGroups, null).map(pg => ({ type: 'group', key: `g:${pg.id}`, group: pg })),
+        ...state.playlists.filter(p => !groupedPlIds.has(p.id)).map(pl => ({ type: 'pl', key: `p:${pl.id}`, pl }))
+      ]);
+      for (const entry of rootPlEntries) {
+        if (entry.type === 'group') {
+          sideHtml += renderPgSideNode(entry.group, 0, 'ROOT');
+          mobHtml += renderPgMobNode(entry.group, 0);
+        } else {
+          const pl = entry.pl;
+          sideHtml += renderPlItem(pl, 'ROOT');
+          const isActive = pl.id === state.selectedPlaylistId;
+          mobHtml += `<button class="chip ${isActive ? 'active' : ''}" data-pl-id="${escapeHtml(pl.id)}">${escapeHtml(pl.name)} (${pl.trackIds.length})</button>`;
+        }
       }
 
       mobHtml += `<button class="chip" id="mobileAddPlBtn">+ 플리</button>`;
@@ -6254,12 +6306,13 @@
         selectedArtist = canonical || 'ALL';
       }
 
-      const renderArtistItem = (name) => {
+      const renderArtistItem = (name, parentKey = 'ROOT') => {
         const count = artistCountMap.get(name) || 0;
         const isCustomOnly = count === 0;
         return `
-          <div class="side-item ${artistEquals(selectedArtist, name) ? 'active' : ''}" data-artist="${escapeHtml(name)}">
+          <div class="side-item ${artistEquals(selectedArtist, name) ? 'active' : ''}" data-artist="${escapeHtml(name)}" data-tree-parent="${escapeHtml(parentKey)}" data-tree-key="a:${escapeHtml(normalizeKey(name))}">
             <div class="side-item-left">
+              <span class="side-drag-handle" title="끌어서 순서 변경">⠿</span>
               <span>🎤</span>
               <span class="side-name-text">${escapeHtml(name)}</span>
             </div>
@@ -6303,6 +6356,16 @@
           });
       };
 
+      const getOrderedAgEntries = (ag) => {
+        const childAgs = getChildGroups(state.artistGroups, ag.id);
+        const directMembers = getDirectCanonicalMembers(ag);
+        const defaults = [
+          ...childAgs.map(c => ({ type: 'group', key: `g:${c.id}`, group: c })),
+          ...directMembers.map(name => ({ type: 'artist', key: `a:${normalizeKey(name)}`, name }))
+        ];
+        return getOrderedChildren(state.artistTreeOrder, ag.id, defaults);
+      };
+
       const isGroupOnActiveBranch = (ag) => {
         if (selectedArtist === `ag:${ag.id}`) return true;
         if (selectedArtist.startsWith('ag:')) {
@@ -6314,20 +6377,22 @@
         return false;
       };
 
-      const renderAgSideNode = (ag, depth = 0) => {
-        const childAgs = getChildGroups(state.artistGroups, ag.id);
-        const directMembers = getDirectCanonicalMembers(ag);
+      const renderAgSideNode = (ag, depth = 0, parentKey = 'ROOT') => {
+        const orderedEntries = getOrderedAgEntries(ag);
         const groupTrackCount = state.tracks.filter(t => trackMatchesArtistGroup(t, ag)).length;
         const isGroupActive = selectedArtist === `ag:${ag.id}`;
         const isCollapsed = !!ag.collapsed;
-        const innerHtml =
-          childAgs.map(c => renderAgSideNode(c, depth + 1)).join('') +
-          directMembers.map(renderArtistItem).join('');
+        const innerHtml = orderedEntries.map(entry => (
+          entry.type === 'group'
+            ? renderAgSideNode(entry.group, depth + 1, ag.id)
+            : renderArtistItem(entry.name, ag.id)
+        )).join('');
 
         return `
-          <div class="side-group ${depth > 0 ? 'is-sub' : ''}">
+          <div class="side-group ${depth > 0 ? 'is-sub' : ''}" data-tree-parent="${escapeHtml(parentKey)}" data-tree-key="g:${escapeHtml(ag.id)}">
             <div class="side-group-head ${isGroupActive ? 'active' : ''}" data-artist="ag:${escapeHtml(ag.id)}">
               <div class="side-group-left">
+                <span class="side-drag-handle" title="끌어서 순서 변경">⠿</span>
                 <button type="button" class="side-group-arrow" data-toggle-ag="${escapeHtml(ag.id)}">${isCollapsed ? '▸' : '▾'}</button>
                 <span>📁</span>
                 <span class="side-name-text">${escapeHtml(ag.name)}</span>
@@ -6344,31 +6409,40 @@
       };
 
       const renderAgMobNode = (ag, depth = 0) => {
-        const childAgs = getChildGroups(state.artistGroups, ag.id);
-        const directMembers = getDirectCanonicalMembers(ag);
+        const orderedEntries = getOrderedAgEntries(ag);
         const groupTrackCount = state.tracks.filter(t => trackMatchesArtistGroup(t, ag)).length;
         const isGroupActive = selectedArtist === `ag:${ag.id}`;
         const prefix = depth > 0 ? '└ ' : '';
         let out = `<span class="mob-group-pill"><button class="chip ${isGroupActive ? 'active' : ''}" data-artist="ag:${escapeHtml(ag.id)}">${prefix}📁 ${escapeHtml(ag.name)} (${groupTrackCount})</button><button class="chip" data-manage-ag="${escapeHtml(ag.id)}" style="padding:5px 7px;" title="분류 관리">⚙</button></span>`;
         if (isGroupOnActiveBranch(ag)) {
-          for (const c of childAgs) out += renderAgMobNode(c, depth + 1);
-          for (const mName of directMembers) {
-            const cnt = artistCountMap.get(mName) || 0;
-            out += `<button class="chip ${artistEquals(selectedArtist, mName) ? 'active' : ''}" data-artist="${escapeHtml(mName)}">└ ${escapeHtml(mName)} (${cnt})</button>`;
+          for (const entry of orderedEntries) {
+            if (entry.type === 'group') {
+              out += renderAgMobNode(entry.group, depth + 1);
+            } else {
+              const mName = entry.name;
+              const cnt = artistCountMap.get(mName) || 0;
+              out += `<button class="chip ${artistEquals(selectedArtist, mName) ? 'active' : ''}" data-artist="${escapeHtml(mName)}">└ ${escapeHtml(mName)} (${cnt})</button>`;
+            }
           }
         }
         return out;
       };
 
-      for (const ag of getChildGroups(state.artistGroups, null)) {
-        sideHtml += renderAgSideNode(ag, 0);
-        mobHtml += renderAgMobNode(ag, 0);
-      }
+      const rootArtistEntries = getOrderedChildren(state.artistTreeOrder, 'ROOT', [
+        ...getChildGroups(state.artistGroups, null).map(ag => ({ type: 'group', key: `g:${ag.id}`, group: ag })),
+        ...artists
+          .filter(([name]) => !groupedArtistKeys.has(normalizeKey(name)))
+          .map(([name, count]) => ({ type: 'artist', key: `a:${normalizeKey(name)}`, name, count }))
+      ]);
 
-      for (const [name, count] of artists) {
-        if (groupedArtistKeys.has(normalizeKey(name))) continue;
-        sideHtml += renderArtistItem(name);
-        mobHtml += `<button class="chip ${artistEquals(selectedArtist, name) ? 'active' : ''}" data-artist="${escapeHtml(name)}">${escapeHtml(name)} (${count})</button>`;
+      for (const entry of rootArtistEntries) {
+        if (entry.type === 'group') {
+          sideHtml += renderAgSideNode(entry.group, 0, 'ROOT');
+          mobHtml += renderAgMobNode(entry.group, 0);
+        } else {
+          sideHtml += renderArtistItem(entry.name, 'ROOT');
+          mobHtml += `<button class="chip ${artistEquals(selectedArtist, entry.name) ? 'active' : ''}" data-artist="${escapeHtml(entry.name)}">${escapeHtml(entry.name)} (${entry.count})</button>`;
+        }
       }
 
       mobHtml += `<button class="chip" id="mobileAddArtistBtn">+ 아티스트</button>`;
@@ -7330,14 +7404,20 @@
       };
 
       const renderGroupNode = (ag, depth = 0) => {
-        const childAgs = getChildGroups(state.artistGroups, ag.id);
-        const directMembers = getDirectMembers(ag);
-        const hasChildren = childAgs.length > 0 || directMembers.length > 0;
+        const orderedEntries = getOrderedChildren(state.artistTreeOrder, ag.id, [
+          ...getChildGroups(state.artistGroups, ag.id).map(c => ({ type: 'group', key: `g:${c.id}`, group: c })),
+          ...getDirectMembers(ag).map(name => ({ type: 'artist', key: `a:${normalizeKey(name)}`, name }))
+        ]);
+        const hasChildren = orderedEntries.length > 0;
         const isExpanded = aflExpandedGroupIds.has(ag.id);
         const isActive = addFromLibFilter === `ag:${ag.id}`;
         const groupTrackCount = state.tracks.filter(t => trackMatchesArtistGroup(t, ag)).length;
         const innerHtml = isExpanded
-          ? childAgs.map(c => renderGroupNode(c, depth + 1)).join('') + directMembers.map(renderArtistRow).join('')
+          ? orderedEntries.map(entry => (
+              entry.type === 'group'
+                ? renderGroupNode(entry.group, depth + 1)
+                : renderArtistRow(entry.name)
+            )).join('')
           : '';
 
         return `
@@ -7365,12 +7445,14 @@
           <span class="side-count">${state.tracks.length}</span>
         </div>`;
 
-      for (const ag of getChildGroups(state.artistGroups, null)) {
-        out += renderGroupNode(ag, 0);
-      }
-      for (const [name] of artists) {
-        if (groupedArtistKeys.has(normalizeKey(name))) continue;
-        out += renderArtistRow(name);
+      const rootAflEntries = getOrderedChildren(state.artistTreeOrder, 'ROOT', [
+        ...getChildGroups(state.artistGroups, null).map(ag => ({ type: 'group', key: `g:${ag.id}`, group: ag })),
+        ...artists
+          .filter(([name]) => !groupedArtistKeys.has(normalizeKey(name)))
+          .map(([name]) => ({ type: 'artist', key: `a:${normalizeKey(name)}`, name }))
+      ]);
+      for (const entry of rootAflEntries) {
+        out += entry.type === 'group' ? renderGroupNode(entry.group, 0) : renderArtistRow(entry.name);
       }
 
       const prevScroll = menu.scrollTop;
@@ -8135,6 +8217,8 @@
           state.quickTags = Array.isArray(parsed.quickTags) ? parsed.quickTags : [];
           state.artistGroups = Array.isArray(parsed.artistGroups) ? parsed.artistGroups : [];
           state.playlistGroups = Array.isArray(parsed.playlistGroups) ? parsed.playlistGroups : [];
+          state.artistTreeOrder = (parsed.artistTreeOrder && typeof parsed.artistTreeOrder === 'object') ? parsed.artistTreeOrder : {};
+          state.playlistTreeOrder = (parsed.playlistTreeOrder && typeof parsed.playlistTreeOrder === 'object') ? parsed.playlistTreeOrder : {};
           if (Array.isArray(parsed.playlists) && parsed.playlists.length > 0) {
             state.playlists = parsed.playlists;
             state.selectedPlaylistId = parsed.selectedPlaylistId || parsed.playlists[0].id;
@@ -8341,6 +8425,7 @@
 
     // Artist Sidebar & Mobile Bar clicks
     function handleArtistClick(e) {
+      if (isDraggingTrack || (Date.now() - lastDragEndTime < 260) || e.target.closest('.side-drag-handle')) return;
       const manageAgBtn = e.target.closest('[data-manage-ag]');
       if (manageAgBtn) {
         e.stopPropagation();
@@ -9205,118 +9290,192 @@
       }
     });
 
-    // Sidebar Playlist Drag & Drop Reordering (Desktop Sidebar)
-    (function setupSidebarPlaylistDrag() {
-      const sidebar = document.getElementById('playlistSidebarList');
+    // Unified Sidebar Tree Drag & Drop Reordering (Playlist & Artist Sidebars — Groups + Items Mixed)
+    function setupSidebarTreeDrag({ sidebarId, getOrderMap, onAfterReorder }) {
+      const sidebar = document.getElementById(sidebarId);
       if (!sidebar) return;
-      let dragPlId = null;
-      let dragGroupId = '';
+      let dragKey = null;
+      let dragParent = '';
       let dragItemEl = null;
-      let targetPlId = null;
+      let targetKey = null;
       let dropPos = 'after';
       let dragPtrId = null;
+      let lastClientY = 0;
+      let autoScrollRaf = null;
 
       function clearInd() {
-        sidebar.querySelectorAll('.side-item').forEach(el => el.classList.remove('drag-over-top', 'drag-over-bottom'));
+        sidebar.querySelectorAll('[data-tree-key]').forEach(el => {
+          el.classList.remove('drag-over-top', 'drag-over-bottom');
+        });
       }
 
-      sidebar.addEventListener('pointerdown', (e) => {
-        if (e.button && e.button !== 0) return;
-        const handle = e.target.closest('.side-drag-handle');
-        if (!handle) return;
-        const item = handle.closest('.side-item[data-pl-id]');
-        if (!item) return;
+      function getSiblings() {
+        return Array.from(sidebar.querySelectorAll('[data-tree-key]'))
+          .filter(el => (el.dataset.treeParent || '') === dragParent);
+      }
 
-        e.preventDefault();
-        e.stopPropagation();
-        isDraggingTrack = true;
-        dragPlId = item.dataset.plId;
-        dragGroupId = item.dataset.plGroup || '';
-        dragItemEl = item;
-        targetPlId = dragPlId;
-        dragPtrId = e.pointerId;
-        item.classList.add('dragging');
-        try { handle.setPointerCapture(e.pointerId); } catch (_) {}
-      });
-
-      sidebar.addEventListener('pointermove', (e) => {
-        if (!dragItemEl || (dragPtrId !== null && e.pointerId !== dragPtrId)) return;
-        e.preventDefault();
+      function updateTarget(clientY) {
         clearInd();
-        const siblings = Array.from(sidebar.querySelectorAll('.side-item[data-pl-id]'))
-          .filter(el => (el.dataset.plGroup || '') === dragGroupId);
+        const siblings = getSiblings();
+        if (!siblings.length) return;
+        let found = false;
         for (const el of siblings) {
           const rect = el.getBoundingClientRect();
-          if (e.clientY >= rect.top && e.clientY <= rect.bottom) {
-            targetPlId = el.dataset.plId;
-            if (e.clientY < rect.top + rect.height / 2) {
+          if (clientY >= rect.top && clientY <= rect.bottom) {
+            targetKey = el.dataset.treeKey;
+            if (clientY < rect.top + rect.height / 2) {
               dropPos = 'before';
               el.classList.add('drag-over-top');
             } else {
               dropPos = 'after';
               el.classList.add('drag-over-bottom');
             }
+            found = true;
             break;
           }
         }
+        if (!found) {
+          const firstRect = siblings[0].getBoundingClientRect();
+          const lastRect = siblings[siblings.length - 1].getBoundingClientRect();
+          if (clientY < firstRect.top) {
+            targetKey = siblings[0].dataset.treeKey;
+            dropPos = 'before';
+            siblings[0].classList.add('drag-over-top');
+          } else if (clientY > lastRect.bottom) {
+            targetKey = siblings[siblings.length - 1].dataset.treeKey;
+            dropPos = 'after';
+            siblings[siblings.length - 1].classList.add('drag-over-bottom');
+          }
+        }
+      }
+
+      function stopAutoScroll() {
+        if (autoScrollRaf) {
+          cancelAnimationFrame(autoScrollRaf);
+          autoScrollRaf = null;
+        }
+      }
+
+      function stepAutoScroll() {
+        if (!isDraggingTrack || !dragItemEl) {
+          stopAutoScroll();
+          return;
+        }
+        const rect = sidebar.getBoundingClientRect();
+        const edge = 44;
+        let delta = 0;
+        if (lastClientY < rect.top + edge) {
+          delta = -Math.max(3, Math.round(((rect.top + edge - lastClientY) / edge) * 12));
+        } else if (lastClientY > rect.bottom - edge) {
+          delta = Math.max(3, Math.round(((lastClientY - (rect.bottom - edge)) / edge) * 12));
+        }
+        if (delta !== 0) {
+          const prev = sidebar.scrollTop;
+          sidebar.scrollTop += delta;
+          if (sidebar.scrollTop !== prev) updateTarget(lastClientY);
+        }
+        autoScrollRaf = requestAnimationFrame(stepAutoScroll);
+      }
+
+      sidebar.addEventListener('pointerdown', (e) => {
+        if (e.button && e.button !== 0) return;
+        const handle = e.target.closest('.side-drag-handle');
+        if (!handle) return;
+        const item = handle.closest('[data-tree-key]');
+        if (!item) return;
+
+        e.preventDefault();
+        e.stopPropagation();
+        isDraggingTrack = true;
+        dragKey = item.dataset.treeKey;
+        dragParent = item.dataset.treeParent || 'ROOT';
+        dragItemEl = item;
+        targetKey = dragKey;
+        dragPtrId = e.pointerId;
+        lastClientY = e.clientY;
+        item.classList.add('dragging');
+        try { handle.setPointerCapture(e.pointerId); } catch (_) {}
+        stopAutoScroll();
+        autoScrollRaf = requestAnimationFrame(stepAutoScroll);
+      });
+
+      sidebar.addEventListener('pointermove', (e) => {
+        if (!dragItemEl || (dragPtrId !== null && e.pointerId !== dragPtrId)) return;
+        e.preventDefault();
+        lastClientY = e.clientY;
+        updateTarget(e.clientY);
       });
 
       function finishSideDrag(e) {
         if (!dragItemEl) return;
         if (e && dragPtrId !== null && e.pointerId !== dragPtrId) return;
+        stopAutoScroll();
         clearInd();
         dragItemEl.classList.remove('dragging');
-        const fromId = dragPlId;
-        const toId = targetPlId;
-        const grpId = dragGroupId;
+        const fromK = dragKey;
+        const toK = targetKey;
+        const pKey = dragParent;
         const pos = dropPos;
+        const curKeys = getSiblings().map(el => el.dataset.treeKey);
 
         isDraggingTrack = false;
         lastDragEndTime = Date.now();
         dragItemEl = null;
-        dragPlId = null;
-        targetPlId = null;
+        dragKey = null;
+        targetKey = null;
         dragPtrId = null;
 
-        if (!fromId || !toId || fromId === toId) return;
-
-        if (grpId) {
-          const pg = getPlaylistGroupById(grpId);
-          if (pg && Array.isArray(pg.playlistIds)) {
-            const fi = pg.playlistIds.indexOf(fromId);
-            if (fi !== -1) {
-              const [mv] = pg.playlistIds.splice(fi, 1);
-              let ti = pg.playlistIds.indexOf(toId);
-              if (ti !== -1) {
-                if (pos === 'after') ti++;
-                pg.playlistIds.splice(ti, 0, mv);
-              } else {
-                pg.playlistIds.splice(fi, 0, mv);
-              }
-            }
-          }
-        } else {
-          const fi = state.playlists.findIndex(p => p.id === fromId);
-          if (fi !== -1) {
-            const [mv] = state.playlists.splice(fi, 1);
-            let ti = state.playlists.findIndex(p => p.id === toId);
-            if (ti !== -1) {
-              if (pos === 'after') ti++;
-              state.playlists.splice(ti, 0, mv);
-            } else {
-              state.playlists.splice(fi, 0, mv);
-            }
-          }
-        }
-        saveState();
-        renderPlaylistSidebar();
+        if (!fromK || !toK || fromK === toK) return;
+        const orderMap = getOrderMap();
+        const nextKeys = reorderTreeChildren(orderMap, pKey, curKeys, fromK, toK, pos);
+        if (!nextKeys) return;
+        onAfterReorder(pKey, nextKeys);
       }
 
       sidebar.addEventListener('pointerup', finishSideDrag);
       sidebar.addEventListener('pointercancel', finishSideDrag);
       window.addEventListener('pointerup', finishSideDrag);
       window.addEventListener('pointercancel', finishSideDrag);
-    })();
+    }
+
+    setupSidebarTreeDrag({
+      sidebarId: 'playlistSidebarList',
+      getOrderMap: () => {
+        if (!state.playlistTreeOrder || typeof state.playlistTreeOrder !== 'object') state.playlistTreeOrder = {};
+        return state.playlistTreeOrder;
+      },
+      onAfterReorder: (parentKey, nextKeys) => {
+        const plIdsInOrder = nextKeys.filter(k => k.startsWith('p:')).map(k => k.slice(2));
+        if (parentKey === 'ROOT' && plIdsInOrder.length > 1) {
+          const idToPl = new Map(state.playlists.map(p => [p.id, p]));
+          const rootSet = new Set(plIdsInOrder);
+          const reorderedRoot = plIdsInOrder.map(id => idToPl.get(id)).filter(Boolean);
+          let rIdx = 0;
+          state.playlists = state.playlists.map(p => (rootSet.has(p.id) ? reorderedRoot[rIdx++] : p));
+        } else if (parentKey !== 'ROOT') {
+          const pg = getPlaylistGroupById(parentKey);
+          if (pg && plIdsInOrder.length > 1) {
+            const directSet = new Set(plIdsInOrder);
+            const others = (pg.playlistIds || []).filter(id => !directSet.has(id));
+            pg.playlistIds = [...plIdsInOrder, ...others];
+          }
+        }
+        saveState();
+        renderPlaylistSidebar();
+      }
+    });
+
+    setupSidebarTreeDrag({
+      sidebarId: 'artistSidebarList',
+      getOrderMap: () => {
+        if (!state.artistTreeOrder || typeof state.artistTreeOrder !== 'object') state.artistTreeOrder = {};
+        return state.artistTreeOrder;
+      },
+      onAfterReorder: () => {
+        saveState();
+        renderArtists();
+      }
+    });
 
     // Background playback continuity, wake-lock recovery & auto-save flush
     document.addEventListener('visibilitychange', () => {
@@ -9558,6 +9717,15 @@
         return true;
       });
 
+      const oldOrderKey = `a:${normalizeKey(oldName)}`;
+      const newOrderKey = `a:${normalizeKey(newName)}`;
+      if (state.artistTreeOrder && oldOrderKey !== newOrderKey) {
+        for (const pKey of Object.keys(state.artistTreeOrder)) {
+          if (Array.isArray(state.artistTreeOrder[pKey])) {
+            state.artistTreeOrder[pKey] = state.artistTreeOrder[pKey].map(k => k === oldOrderKey ? newOrderKey : k);
+          }
+        }
+      }
       selectedArtist = newName;
       saveState();
       renderAll();
