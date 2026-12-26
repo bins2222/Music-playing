@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#0f0f12" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="MyMusic Hub" />
@@ -1166,6 +1167,31 @@
       line-height: 1.35;
     }
     .dup-warn.show { display: block; }
+    .yt-check-badge {
+      display: none;
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 5px 9px;
+      border-radius: 8px;
+      margin-top: 6px;
+      line-height: 1.35;
+    }
+    .yt-check-badge.show { display: block; }
+    .yt-check-badge.checking {
+      color: var(--text-dim);
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+    }
+    .yt-check-badge.ok {
+      color: #6ee7b7;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.32);
+    }
+    .yt-check-badge.blocked {
+      color: #fca5a5;
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.42);
+    }
     .tag-preview {
       display: flex;
       flex-wrap: wrap;
@@ -2344,6 +2370,7 @@
           <label>유튜브 링크</label>
           <input type="text" id="inputYtUrl" placeholder="" />
           <div class="dup-warn" id="ytDupWarn"></div>
+          <div class="yt-check-badge" id="ytCheckBadge"></div>
         </div>
 
         <div class="form-group" id="fgUrl" style="display:none;">
@@ -2510,6 +2537,24 @@
 
     const defaultBackupData = {
           "tracks": [
+                {
+                      "id": "trk-1798295820600-z53sw",
+                      "sourceType": "youtube",
+                      "ytId": "ICurpF2RfLc",
+                      "url": "https://www.youtube.com/watch?v=ICurpF2RfLc",
+                      "title": "晩餐歌",
+                      "artist": "토키노 메리",
+                      "artists": [
+                            "토키노 메리"
+                      ],
+                      "tags": [
+                            "스텔라이브",
+                            "커버곡"
+                      ],
+                      "memo": "만찬가",
+                      "repeat": false,
+                      "favorite": false
+                },
                 {
                       "id": "trk-1798274458504-80yc9",
                       "sourceType": "youtube",
@@ -2955,24 +3000,6 @@
                             "칸나"
                       ],
                       "memo": "",
-                      "repeat": false,
-                      "favorite": false
-                },
-                {
-                      "id": "trk-1798200894262-0ukv2",
-                      "sourceType": "youtube",
-                      "ytId": "im6HTLkf004",
-                      "url": "https://www.youtube.com/watch?v=im6HTLkf004",
-                      "title": "晩餐歌",
-                      "artist": "아이리 칸나",
-                      "artists": [
-                            "아이리 칸나"
-                      ],
-                      "tags": [
-                            "스텔라이브",
-                            "커버곡"
-                      ],
-                      "memo": "만찬가",
                       "repeat": false,
                       "favorite": false
                 },
@@ -4677,8 +4704,26 @@
                 {
                       "id": "pl-default",
                       "name": "최애곡",
-                      "trackIds": [],
-                      "shuffle": false
+                      "trackIds": [
+                            "trk-1798274458504-80yc9",
+                            "trk-1798274381226-5san4",
+                            "trk-1798273585316-pvubf",
+                            "trk-1798272696783-fimw3",
+                            "trk-1798272585657-ols68",
+                            "trk-1798272479186-4n5zz",
+                            "trk-1798250965265-3vzso",
+                            "trk-1798200529212-9e6u1",
+                            "trk-1798200513763-js1km",
+                            "trk-1798196192414-84pj4",
+                            "trk-1797985953747-w57bx",
+                            "trk-1797985910439-ujp40",
+                            "trk-1797897363359-6xqm9",
+                            "trk-1797835116591-laknk",
+                            "trk-1797836005437-2w9ws",
+                            "trk-1798195920398-bh7f6",
+                            "trk-1798196305720-znns9"
+                      ],
+                      "shuffle": true
                 },
                 {
                       "id": "pl-1797835016061-lvd2",
@@ -4757,7 +4802,7 @@
                       "shuffle": false
                 }
           ],
-          "selectedPlaylistId": "pl-1797980048340-kamp",
+          "selectedPlaylistId": "pl-default",
           "customArtists": [
                 "아카네 리제",
                 "아라하시 타비",
@@ -4835,7 +4880,7 @@
                             "아카네 리제"
                       ],
                       "parentId": "ag-1797897062019-zoqr",
-                      "collapsed": false
+                      "collapsed": true
                 },
                 {
                       "id": "ag-1797980140060-74a0",
@@ -4847,7 +4892,7 @@
                             "하나코 나나"
                       ],
                       "parentId": "ag-1797897062019-zoqr",
-                      "collapsed": false
+                      "collapsed": true
                 },
                 {
                       "id": "ag-1797986040751-gq1p",
@@ -4859,7 +4904,7 @@
                             "하나요 히요리"
                       ],
                       "parentId": "ag-1797897062019-zoqr",
-                      "collapsed": true
+                      "collapsed": false
                 },
                 {
                       "id": "ag-1798170054197-w7g3",
@@ -4905,12 +4950,12 @@
                 ]
           },
           "prefs": {
-                "volume": 41,
+                "volume": 69,
                 "holdLearned": true,
                 "qpHoldLearned": false,
                 "libShuffle": true,
-                "lastTrackId": "trk-1797979998592-avu0n",
-                "lastScope": "pl:pl-1797980048340-kamp"
+                "lastTrackId": "trk-1798272479186-4n5zz",
+                "lastScope": "pl:pl-default"
           }
     };
 
@@ -6392,6 +6437,8 @@
         height: '100%',
         playerVars: {
           enablejsapi: 1,
+          origin: (location.origin && location.origin !== 'null') ? location.origin : undefined,
+          widget_referrer: location.href,
           rel: 0,
           playsinline: 1,
           modestbranding: 1
@@ -7839,6 +7886,7 @@
     }
 
     function clearSourceNotices() {
+      setYtCheckBadge('', '');
       for (const id of ['ytDupWarn', 'urlDupWarn']) {
         const box = document.getElementById(id);
         if (box) {
@@ -7953,7 +8001,7 @@
       return dup;
     }
 
-    /* --- Smart YouTube Title Suggestion (Fast Race + Artist/Cover Credit Stripping + Bilingual Auto-Expand) --- */
+    /* --- Smart YouTube Title Suggestion (Strict Primary Title + Verified Bilingual Only) & Embed Pre-Check --- */
     const KNOWN_ORIG_ARTISTS = [
       'yoasobi', '요아소비', '美波', '미나미', 'minami', '米津玄師', '요네즈 켄시', 'kenshi yonezu',
       'ado', '아도', 'back number', '백넘버', 'official髭男dism', '히게단', 'higedan',
@@ -7961,9 +8009,10 @@
       'あいみょん', '아이묭', 'aimyon', 'ヨルシカ', '요루시카', 'yorushika',
       'ずっと真夜中でいいのに', '즛토마요', 'zutomayo', 'lisa', '리사', 'aimer', '에메',
       '宇多田ヒカル', '우타다 히카루', '藤井風', '후지이 카제', 'king gnu', '킹누',
-      'natori', '나토리', 'tuki.', 'tuki', 'orangestar', 'deco*27', 'kanaria', 'ayase',
+      'natori', '나토리', 'tuki.', 'tuki', '츠키', 'orangestar', 'deco*27', 'kanaria', 'ayase',
       'eve', '이브', 'radwimps', '래드윔프스', 'one ok rock', '원오크락', 'spyair', '스파이에어',
       'bump of chicken', 'kenshi', '유이카', 'yuika', '『ユイカ』', 'ユイカ',
+      '중심', '나카시마 미카', 'mika nakashima', 'milet', '미레이', 'reol', '레올', 'mafumafu', '마후마후',
       '태연', 'taeyeon', '로제', 'rosé', 'rose', '청하', 'chungha', '머라이어 캐리', 'mariah carey',
       '벤', 'ben', '거미', '다비치', '나얼', 'akmu', '악뮤', '악동뮤지션', '윤하', '아이유', 'iu',
       '임재현', '박효신', '성시경', '폴킴', '볼빨간사춘기', '데이식스', 'day6',
@@ -7990,7 +8039,15 @@
       ['純恋愛のインゴット', '순연애의 잉곳'], ['月面着陸計画', '월면착륙계획'], ['愛するように', '사랑하듯이'],
       ['クリスマスソング', '크리스마스 송'], ['366日', '366일'], ['水平線', '수평선'], ['高嶺の花子さん', '타카네노 하나코상'],
       ['春を告げる', '봄을 고하다'], ['ただ君に晴れ', '그저 네게 맑아라'], ['花に亡霊', '꽃에 망령'],
-      ['秒針を噛む', '초침을 깨물다'], ['お勉強しといてよ', '공부해 둬'], ['踊り子', '무희'], ['怪獣の花唄', '괴수의 꽃노래']
+      ['秒針を噛む', '초침을 깨물다'], ['お勉強しといてよ', '공부해 둬'], ['踊り子', '무희'], ['怪獣の花唄', '괴수의 꽃노래'],
+      ['点描の唄', '점묘의 노래'], ['打上花火', '쏘아올린 불꽃'], ['なんでもないや', '아무것도 아니야'],
+      ['前前前世', '전전전세'], ['スパークル', '스파클'], ['すずめ', '스즈메'], ['小さな恋のうた', '작은 사랑의 노래'],
+      ['シャルル', '샤를'], ['フォニイ', '포니'], ['ヴァンパイア', '뱀파이어'], ['神っぽいな', '신 같네'],
+      ['千本桜', '천본앵'], ['深海少女', '심해소녀'], ['地球最後の告白を', '지구 최후의 고백을'],
+      ['命に嫌われている', '생명에게 미움받고 있어'], ['心做し', '마음짓기'], ['からくりピエロ', '꼭두각시 피에로'],
+      ['Love Expiration Date', '사랑의 유통기한'], ['Inferno Love Letter', '지옥연문'],
+      ['The Lonely Whale', '고독한 고래'], ['At Hoshimachi Station', '별무리 역에서'],
+      ['Pure Love Ingot', '순연애의 잉곳'], ['Moon Landing Plan', '월면착륙계획'], ['Seesaw', '시소']
     ];
 
     function detectTitleLanguage(text) {
@@ -8027,6 +8084,59 @@
       return found;
     }
 
+    function findDirectKnownSongInRawTitle(rawTitle) {
+      const rawNorm = normalizeKey(rawTitle);
+      const rawCompact = normalizeCompactKey(rawTitle);
+      if (!rawNorm) return null;
+
+      // Collect all verified song names (dictionary + user's own tracks)
+      const knownList = [];
+      const seen = new Set();
+      const addKnown = (name) => {
+        const clean = String(name || '').normalize('NFC').trim();
+        if (!clean || clean.length < 2) return;
+        const ck = normalizeCompactKey(clean);
+        if (!ck || seen.has(ck)) return;
+        seen.add(ck);
+        knownList.push({ text: clean, norm: normalizeKey(clean), compact: ck, lang: detectTitleLanguage(clean).code });
+      };
+
+      for (const [a, b] of SONG_BILINGUAL_PAIRS) {
+        addKnown(a);
+        addKnown(b);
+      }
+      for (const t of (state.tracks || [])) {
+        if (t && t.title) addKnown(t.title);
+        if (t && t.memo) addKnown(t.memo);
+      }
+
+      // Match longest/most-specific known song titles present in rawTitle
+      const matches = [];
+      for (const item of knownList) {
+        if (item.lang === 'en') {
+          // For English titles, require word boundaries so "PLAY" doesn't match "DISPLAY"
+          const escaped = item.norm.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+          const re = new RegExp(`(?:^|[^a-z0-9])${escaped}(?:$|[^a-z0-9])`, 'i');
+          if (re.test(rawNorm)) matches.push(item);
+        } else {
+          if (rawNorm.includes(item.norm) || (item.compact.length >= 3 && rawCompact.includes(item.compact))) {
+            matches.push(item);
+          }
+        }
+      }
+      if (!matches.length) return null;
+
+      // Prefer Japanese/English original title over Korean translation, and longer matches over shorter ones
+      matches.sort((a, b) => {
+        const langScore = (c) => (c === 'ja' ? 3 : c === 'en' ? 2 : 1);
+        if (b.text.length !== a.text.length && Math.abs(b.text.length - a.text.length) >= 2) {
+          return b.text.length - a.text.length;
+        }
+        return langScore(b.lang) - langScore(a.lang) || b.text.length - a.text.length;
+      });
+      return matches[0].text;
+    }
+
     function stripYtNoiseText(str) {
       let s = String(str || '').normalize('NFC').trim();
       if (!s) return '';
@@ -8037,7 +8147,7 @@
       s = s.replace(/\b(?:official\s*music\s*video|official\s*video|official\s*audio|official\s*lyric\s*video|official\s*mv|music\s*video|lyric\s*video|m\/v|mv)\b/gi, ' ');
       s = s.replace(/\b(?:covered|cover|sung|vocal)\s*by\b.*$/gi, ' ');
       s = s.replace(/\b(?:feat\.?|ft\.?|prod\.?)\s+[^|/｜()\[\]【】]+/gi, ' ');
-      s = s.replace(/(?:歌ってみた|弾き語り|フルver\.?|full\s*ver\.?|short\s*ver\.?|live\s*ver\.?|acoustic\s*ver\.?|cover\s*ver\.?|ver\.|버전|커버곡|커버|노래방송|노래방|풀버전|쇼츠|직캠|다시보기|하이라이트|클립|가사\s*\/?\s*해석|한글\s*자막|한국어\s*자막|원곡)/gi, ' ');
+      s = s.replace(/(?:歌ってみた|弾き語り|生放送|切り抜き|フルver\.?|full\s*ver\.?|short\s*ver\.?|live\s*ver\.?|acoustic\s*ver\.?|cover\s*ver\.?|ver\.|버전|커버곡|커버|노래방송|노래방|풀버전|쇼츠|직캠|다시보기|하이라이트|클립|가사\s*\/?\s*해석|한글\s*자막|한국어\s*자막|원곡|신청곡|노래클립|노래모음|어쿠스틱|메들리)/gi, ' ');
       s = s.replace(/\s+/g, ' ').replace(/^[\-–—·:_|/｜~,\s]+|[\-–—·:_|/｜~,\s]+$/g, '').trim();
       return s;
     }
@@ -8046,7 +8156,6 @@
       const key = normalizeKey(clean);
       const compact = normalizeCompactKey(clean);
       if (!key) return false;
-      // Also strip common Korean honorifics/particles at end of artist name (e.g., "린님", "린의", "린이", "리코가")
       const stem = clean.replace(/(?:님|의|이|가|은|는|씨|쨩|짱|ver\.?)$/i, '').trim();
       const stemKey = normalizeKey(stem);
       const stemCompact = normalizeCompactKey(stem);
@@ -8064,17 +8173,30 @@
       return false;
     }
 
+    function isCommentaryPhrase(text) {
+      const s = String(text || '').trim();
+      if (!s) return true;
+      // Reject Korean commentary / streaming chatter sentences
+      if (/(?:불러봤|불러보|부른|부르는|불렀|커버해|노래방|노래방송|생방송|다시보기|하이라이트|클립|직캠|신청곡|기념|특집|생일|데뷔|치지직|트위치|아프리카|편집본|모음|고음질|음원|반주|가사|해석|번역|자막|발음)/.test(s)) {
+        return true;
+      }
+      if (/(?:습니다|했어요|봤어요|해요|합니다|네요|군요|거든요)$/.test(s)) {
+        return true;
+      }
+      return false;
+    }
+
     function isNoiseOrArtistSegment(seg, authorNames) {
       const clean = stripYtNoiseText(seg);
       if (!clean) return true;
-      if (/^(?:cover|covered|mv|m\/v|pv|live|audio|official|ost|ver\.?|full|short|clip|teaser|remix|inst|mr|karaoke|lyrics?|sub|원곡|커버|커버곡|라이브|공식|오피셜|뮤비|가사|자막|해석|발음|번역|노래|노래방|노래방송|방송|클립|직캠|다시보기|하이라이트|부른|불러보았다|불러봤다)$/i.test(clean)) {
+      if (/^(?:cover|covered|mv|m\/v|pv|live|audio|official|ost|ver\.?|full|short|shorts|clip|teaser|remix|inst|mr|karaoke|lyrics?|sub|원곡|커버|커버곡|라이브|공식|오피셜|뮤비|가사|자막|해석|발음|번역|노래|노래방|노래방송|방송|클립|직캠|다시보기|하이라이트|부른|불러보았다|불러봤다|[0-9]+기)$/i.test(clean)) {
         return true;
       }
       if (isKnownArtistName(clean, authorNames)) return true;
+      if (isCommentaryPhrase(clean)) return true;
 
-      // Check if every word in this segment is either an artist name/short-name or cover/live noise
       const words = clean.split(/[\s,·&×x+]+/).filter(Boolean);
-      if (words.length > 0 && words.every(w => isKnownArtistName(w, authorNames) || /^(?:cover|covered|live|ver\.?|full|short|ost|mv|커버|커버곡|라이브|버전|노래|클립|직캠|부른|원곡)$/i.test(w))) {
+      if (words.length > 0 && words.every(w => isKnownArtistName(w, authorNames) || /^(?:cover|covered|live|ver\.?|full|short|ost|mv|커버|커버곡|라이브|버전|노래|클립|직캠|부른|원곡|[0-9]+기)$/i.test(w))) {
         return true;
       }
       return false;
@@ -8084,32 +8206,67 @@
       let s = stripYtNoiseText(seg);
       if (!s) return '';
       const sortedAuthors = Array.from(authorNames).sort((a, b) => b.length - a.length);
-      for (const a of sortedAuthors) {
-        const aClean = stripYtNoiseText(a);
-        if (!aClean || aClean.length < 1) continue;
-        const sLow = normalizeKey(s);
-        const aLow = normalizeKey(aClean);
-        if (sLow.startsWith(aLow + ' ') && s.length > aClean.length + 1) {
-          const rest = stripYtNoiseText(s.slice(aClean.length));
-          if (rest && !isNoiseOrArtistSegment(rest, authorNames)) {
-            s = rest;
-            break;
+      for (let pass = 0; pass < 2; pass++) {
+        let changed = false;
+        for (const a of sortedAuthors) {
+          const aClean = stripYtNoiseText(a);
+          if (!aClean || aClean.length < 1) continue;
+          const sLow = normalizeKey(s);
+          const aLow = normalizeKey(aClean);
+          if (sLow.startsWith(aLow + ' ') && s.length > aClean.length + 1) {
+            const rest = stripYtNoiseText(s.slice(aClean.length));
+            if (rest && !isNoiseOrArtistSegment(rest, authorNames)) {
+              s = rest;
+              changed = true;
+              break;
+            }
+          }
+          if (sLow.endsWith(' ' + aLow) && s.length > aClean.length + 1) {
+            const rest = stripYtNoiseText(s.slice(0, s.length - aClean.length));
+            if (rest && !isNoiseOrArtistSegment(rest, authorNames)) {
+              s = rest;
+              changed = true;
+              break;
+            }
           }
         }
-        if (sLow.endsWith(' ' + aLow) && s.length > aClean.length + 1) {
-          const rest = stripYtNoiseText(s.slice(0, s.length - aClean.length));
-          if (rest && !isNoiseOrArtistSegment(rest, authorNames)) {
-            s = rest;
-            break;
+        if (!changed) break;
+      }
+      return s;
+    }
+
+    function buildStrictTitleResult(primaryText) {
+      const cleanPrimary = String(primaryText || '').trim();
+      if (!cleanPrimary) return [];
+      const primaryLang = detectTitleLanguage(cleanPrimary);
+      const counterparts = lookupBilingualCounterparts(cleanPrimary);
+
+      const results = [{ ...primaryLang, text: cleanPrimary }];
+      if (counterparts.length) {
+        // Pick ONLY verified counterpart in a DIFFERENT language
+        const alt = counterparts.find(c => detectTitleLanguage(c).code !== primaryLang.code);
+        if (alt) {
+          const altLang = detectTitleLanguage(alt);
+          if (primaryLang.code === 'ko' && (altLang.code === 'ja' || altLang.code === 'en')) {
+            // Put Japanese/English first so clicking it auto-fills Korean memo
+            results.unshift({ ...altLang, text: alt });
+          } else {
+            results.push({ ...altLang, text: alt });
           }
         }
       }
-      return s;
+      return results;
     }
 
     function extractYouTubeTitleCandidates(rawTitle, authorName = '') {
       let s = String(rawTitle || '').normalize('NFC').trim();
       if (!s) return [];
+
+      // 0. Fast-path: If rawTitle directly contains a known song title (built-in dict or user's library), use it immediately!
+      const directKnown = findDirectKnownSongInRawTitle(s);
+      if (directKnown) {
+        return buildStrictTitleResult(directKnown);
+      }
 
       const authorNames = new Set(KNOWN_ORIG_ARTISTS);
       const addAuthor = (n, splitParts = false) => {
@@ -8118,7 +8275,6 @@
         authorNames.add(c);
         const stripped = c.replace(/\s*(?:-\s*topic|official|channel|ch\.?|tv|music|vevo|공식|채널)\s*$/gi, '').trim();
         if (stripped) authorNames.add(stripped);
-        // For multi-word registered artists like "아오쿠모 린", "유즈하 리코", also add their given/short name ("린", "리코", "아오쿠모")
         if (splitParts) {
           const parts = stripped.split(/\s+/).filter(Boolean);
           if (parts.length >= 2) {
@@ -8138,16 +8294,14 @@
       for (const [name] of getAllArtists()) addAuthor(name, true);
       for (const ag of (state.artistGroups || [])) addAuthor(ag.name, false);
 
-      // 1. Capture meaningful bracket contents (possible translations) and strip noisy/credit brackets
+      // 1. Remove noisy/credit brackets; keep only clean non-noise bracket candidates as low-priority fallback
       const bracketCandidates = [];
-      const noiseBracketRe = /(?:official|m\/?v|music\s*video|lyric|audio|live|cover|covered|ver\.?|short|full|pv|feat\.?|ft\.?|sub|ost|clip|teaser|remix|acoustic|inst|karaoke|mr|4k|hd|가사|자막|해석|발음|번역|커버|뮤비|오피셜|공식|라이브|노래방|노래방송|풀버전|쇼츠|직캠|다시보기|클립|원곡|歌ってみた|公式|弾き語り|和訳|스텔라이브|stellive|이세계아이돌|isedol|by\s+)/i;
+      const noiseBracketRe = /(?:official|m\/?v|music\s*video|lyric|audio|live|cover|covered|ver\.?|short|full|pv|feat\.?|ft\.?|sub|ost|clip|teaser|remix|acoustic|inst|karaoke|mr|4k|hd|가사|자막|해석|발음|번역|커버|뮤비|오피셜|공식|라이브|노래방|노래방송|풀버전|쇼츠|직캠|다시보기|하이라이트|클립|원곡|신청곡|歌ってみた|公式|弾き語り|和訳|스텔라이브|stellive|이세계아이돌|isedol|by\s+|[0-9]+기)/i;
 
       s = s.replace(/[\[\(【〔《]([^\]\)】〕》]{1,70})[\]\)】〕》]/g, (full, inner) => {
         if (noiseBracketRe.test(inner)) return ' ';
         const t = stripLeadingKnownArtist(inner, authorNames);
-        if (!t || isNoiseOrArtistSegment(t, authorNames)) {
-          return ' ';
-        }
+        if (!t || isNoiseOrArtistSegment(t, authorNames)) return ' ';
         bracketCandidates.push(t);
         return ' ';
       });
@@ -8165,14 +8319,13 @@
         return ' ' + inner + ' ';
       });
 
-      // 3. Split remaining text on major separators (handle "Artist - Title" & credit segments smartly)
+      // 3. Split remaining text on major separators
       const rawSegments = s
         .split(/\s*(?:\||｜|\/\/|\/|／|\s-\s|\s—\s|\s–\s|\s_\s)\s*/)
         .filter(rawSeg => {
-          // Drop segments that are clearly cover/live credits like "린 커버", "아오쿠모 린 라이브"
           const t = rawSeg.trim();
           if (!t) return false;
-          if (/(?:커버|cover|라이브|live|노래방|클립|직캠|다시보기)/i.test(t) && isNoiseOrArtistSegment(t, authorNames)) {
+          if (/(?:커버|cover|라이브|live|노래방|클립|직캠|다시보기|歌ってみた)/i.test(t) && isNoiseOrArtistSegment(t, authorNames)) {
             return false;
           }
           return true;
@@ -8180,66 +8333,40 @@
         .map(seg => stripLeadingKnownArtist(seg, authorNames))
         .filter(seg => seg && !isNoiseOrArtistSegment(seg, authorNames));
 
-      const pool = [];
-      const pushUnique = (val) => {
+      // 4. Score candidates and pick ONLY the single best primary song title
+      const scored = [];
+      const addCandidate = (val, baseScore) => {
         const clean = stripLeadingKnownArtist(val, authorNames);
-        if (!clean || clean.length < 1 || clean.length > 80) return;
+        if (!clean || clean.length < 1 || clean.length > 70) return;
         if (isNoiseOrArtistSegment(clean, authorNames)) return;
-        const splitFxKo = clean.match(/^([\u3040-\u30ff\u4e00-\u9fff\u3400-\u4dbf][^\s가-힣]{0,40})\s+([가-힣][가-힣0-9\s,!?.·]{0,40})$/);
-        const splitKoFx = clean.match(/^([가-힣][가-힣0-9\s,!?.·]{0,40})\s+([\u3040-\u30ff\u4e00-\u9fff\u3400-\u4dbf][^\s가-힣]{0,40})$/);
-        if (splitFxKo) {
-          pushUnique(splitFxKo[1]);
-          pushUnique(splitFxKo[2]);
-          return;
-        }
-        if (splitKoFx) {
-          pushUnique(splitKoFx[1]);
-          pushUnique(splitKoFx[2]);
-          return;
-        }
+        const lang = detectTitleLanguage(clean).code;
+        let sc = baseScore;
+        if (lang === 'ja') sc += 14;
+        else if (lang === 'en') sc += 10;
+        else if (lang === 'ko') sc += 4;
+        if (clean.length <= 24) sc += 6;
+        else if (clean.length > 40) sc -= 12;
+        if (lookupBilingualCounterparts(clean).length) sc += 30;
         const k = normalizeKey(clean);
-        if (!pool.some(x => normalizeKey(x) === k)) {
-          pool.push(clean);
+        const existing = scored.find(x => normalizeKey(x.text) === k);
+        if (existing) {
+          if (sc > existing.score) existing.score = sc;
+        } else {
+          scored.push({ text: clean, score: sc });
         }
       };
 
-      quotedCandidates.forEach(pushUnique);
-      rawSegments.forEach(pushUnique);
-      bracketCandidates.forEach(pushUnique);
+      quotedCandidates.forEach(c => addCandidate(c, 50));
+      rawSegments.forEach((c, idx) => addCandidate(c, idx === 0 ? 32 : 28));
+      bracketCandidates.forEach(c => addCandidate(c, 10));
 
-      // 4. Auto-expand bilingual counterparts (e.g. "용사" -> also suggest "勇者"!)
-      const snapshotPool = pool.slice();
-      for (const cand of snapshotPool) {
-        for (const alt of lookupBilingualCounterparts(cand)) {
-          pushUnique(alt);
-        }
-      }
-
-      if (!pool.length) {
+      if (!scored.length) {
         const fallback = stripYtNoiseText(rawTitle);
-        if (!fallback) return [];
-        const lang = detectTitleLanguage(fallback);
-        return [{ ...lang, text: fallback }];
+        return fallback ? buildStrictTitleResult(fallback) : [];
       }
 
-      // Group by detected language and pick best per language (up to 2: foreign + Korean)
-      const byLang = new Map();
-      for (const text of pool) {
-        const lang = detectTitleLanguage(text);
-        if (!byLang.has(lang.code)) {
-          byLang.set(lang.code, { ...lang, text });
-        }
-      }
-
-      const results = [];
-      if (byLang.has('ja')) results.push(byLang.get('ja'));
-      if (byLang.has('en') && results.length < 2) results.push(byLang.get('en'));
-      if (byLang.has('ko') && results.length < 2) results.push(byLang.get('ko'));
-      if (!results.length) {
-        const first = pool[0];
-        results.push({ ...detectTitleLanguage(first), text: first });
-      }
-      return results;
+      scored.sort((a, b) => b.score - a.score);
+      return buildStrictTitleResult(scored[0].text);
     }
 
     function hideYtTitleSuggestion() {
@@ -8275,6 +8402,86 @@
       row.classList.add('show');
     }
 
+    /* --- Pre-Check YouTube Embed Playability --- */
+    const ytPlayableCache = new Map();
+    let ytCheckSeq = 0;
+
+    function setYtCheckBadge(mode, text) {
+      const el = document.getElementById('ytCheckBadge');
+      if (!el) return;
+      el.classList.remove('show', 'checking', 'ok', 'blocked');
+      if (!mode || !text) {
+        el.textContent = '';
+        return;
+      }
+      el.textContent = text;
+      el.classList.add('show', mode);
+    }
+
+    window.__onNativeYtCheck = function (seq, ytId, status, reason) {
+      if (ytId && (status === 'ok' || status === 'blocked')) {
+        ytPlayableCache.set(ytId, { status, reason: reason || '' });
+      }
+      if (seq !== ytCheckSeq) return;
+      if (!document.getElementById('trackModal').classList.contains('open') || modalSource !== 'youtube') return;
+      const curId = parseYouTubeId(document.getElementById('inputYtUrl').value.trim());
+      if (curId !== ytId) return;
+
+      if (status === 'blocked') {
+        setYtCheckBadge('blocked', `🚫 앱 내 재생 불가 (${reason || '외부 재생 차단 영상'}) — 다른 유튜브 링크를 사용해 주세요`);
+      } else if (status === 'ok') {
+        setYtCheckBadge('ok', '✅ 앱 내 재생 가능한 영상입니다');
+      } else {
+        setYtCheckBadge('', '');
+      }
+    };
+
+    function runYtPlayabilityPreCheck(ytId) {
+      if (!ytId || modalSource !== 'youtube') {
+        setYtCheckBadge('', '');
+        return;
+      }
+      if (ytPlayableCache.has(ytId)) {
+        const cached = ytPlayableCache.get(ytId);
+        if (cached.status === 'blocked') {
+          setYtCheckBadge('blocked', `🚫 앱 내 재생 불가 (${cached.reason || '외부 재생 차단 영상'}) — 다른 유튜브 링크를 사용해 주세요`);
+        } else if (cached.status === 'ok') {
+          setYtCheckBadge('ok', '✅ 앱 내 재생 가능한 영상입니다');
+        }
+        return;
+      }
+
+      const seq = ++ytCheckSeq;
+      setYtCheckBadge('checking', '🔍 앱 내 재생 가능 여부 확인 중...');
+
+      // Prefer native Android background embed check (catches both uploader & Content ID blocks without interrupting audio)
+      if (window.NativeMedia && typeof window.NativeMedia.checkYoutubePlayable === 'function') {
+        try {
+          window.NativeMedia.checkYoutubePlayable(ytId, seq);
+          return;
+        } catch (_) {}
+      }
+
+      // Web fallback: check YouTube oEmbed status (401/403 = embed disabled, 404 = unavailable)
+      const ytUrl = encodeURIComponent('https://www.youtube.com/watch?v=' + ytId);
+      fetch(`https://www.youtube.com/oembed?url=${ytUrl}&format=json`)
+        .then(r => {
+          if (seq !== ytCheckSeq) return;
+          if (r.status === 401 || r.status === 403) {
+            window.__onNativeYtCheck(seq, ytId, 'blocked', '업로더가 외부 재생을 차단함');
+          } else if (r.status === 404) {
+            window.__onNativeYtCheck(seq, ytId, 'blocked', '삭제되었거나 비공개 영상');
+          } else if (r.ok) {
+            window.__onNativeYtCheck(seq, ytId, 'ok', '');
+          } else {
+            window.__onNativeYtCheck(seq, ytId, 'unknown', '');
+          }
+        })
+        .catch(() => {
+          if (seq === ytCheckSeq) setYtCheckBadge('', '');
+        });
+    }
+
     function fetchYouTubeOEmbedFast(ytId) {
       const ytUrl = encodeURIComponent('https://www.youtube.com/watch?v=' + ytId);
       const endpoints = [
@@ -8306,11 +8513,23 @@
 
     function scheduleYtTitleFetch() {
       clearTimeout(ytTitleFetchTimer);
-      if (modalSource !== 'youtube') { hideYtTitleSuggestion(); return; }
+      if (modalSource !== 'youtube') {
+        hideYtTitleSuggestion();
+        setYtCheckBadge('', '');
+        return;
+      }
+      const ytId = parseYouTubeId(document.getElementById('inputYtUrl').value.trim());
+      if (!ytId) {
+        hideYtTitleSuggestion();
+        setYtCheckBadge('', '');
+        return;
+      }
+
+      // Always pre-check playability even if title is already typed
+      runYtPlayabilityPreCheck(ytId);
+
       const titleInp = document.getElementById('inputTitle');
       if (titleInp && titleInp.value.trim()) { hideYtTitleSuggestion(); return; }
-      const ytId = parseYouTubeId(document.getElementById('inputYtUrl').value.trim());
-      if (!ytId) { hideYtTitleSuggestion(); return; }
 
       if (ytTitleCache.has(ytId)) {
         showYtTitleSuggestion(ytTitleCache.get(ytId));
