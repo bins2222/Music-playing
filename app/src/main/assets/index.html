@@ -2511,6 +2511,78 @@
     const defaultBackupData = {
           "tracks": [
                 {
+                      "id": "trk-1798273663091-0w1u9",
+                      "sourceType": "youtube",
+                      "ytId": "yuxa6o1_scc",
+                      "url": "https://www.youtube.com/watch?v=yuxa6o1_scc",
+                      "title": "ライラック",
+                      "artist": "유즈하 리코",
+                      "artists": [
+                            "유즈하 리코"
+                      ],
+                      "tags": [
+                            "스텔라이브",
+                            "커버곡"
+                      ],
+                      "memo": "라일락",
+                      "repeat": false,
+                      "favorite": false
+                },
+                {
+                      "id": "trk-1798273614709-a279j",
+                      "sourceType": "youtube",
+                      "ytId": "wdoM12AJtpk",
+                      "url": "https://www.youtube.com/watch?v=wdoM12AJtpk",
+                      "title": "YARARARA",
+                      "artist": "아카네 리제",
+                      "artists": [
+                            "아카네 리제"
+                      ],
+                      "tags": [
+                            "스텔라이브",
+                            "커버곡"
+                      ],
+                      "memo": "야라라라",
+                      "repeat": false,
+                      "favorite": false
+                },
+                {
+                      "id": "trk-1798273585316-pvubf",
+                      "sourceType": "youtube",
+                      "ytId": "liPEQZJLQh4",
+                      "url": "https://www.youtube.com/watch?v=liPEQZJLQh4",
+                      "title": "ロストワンの号哭",
+                      "artist": "아카네 리제",
+                      "artists": [
+                            "아카네 리제"
+                      ],
+                      "tags": [
+                            "스텔라이브",
+                            "커버곡"
+                      ],
+                      "memo": "로스트원의 호곡",
+                      "repeat": false,
+                      "favorite": false
+                },
+                {
+                      "id": "trk-1798273560717-few93",
+                      "sourceType": "youtube",
+                      "ytId": "3_0Ut2tlxLM",
+                      "url": "https://www.youtube.com/watch?v=3_0Ut2tlxLM",
+                      "title": "Festa!",
+                      "artist": "아카네 리제",
+                      "artists": [
+                            "아카네 리제"
+                      ],
+                      "tags": [
+                            "스텔라이브",
+                            "원곡"
+                      ],
+                      "memo": "",
+                      "repeat": false,
+                      "favorite": false
+                },
+                {
                       "id": "trk-1798272785077-grbuv",
                       "sourceType": "youtube",
                       "ytId": "lfxl4YlY0lE",
@@ -4673,7 +4745,7 @@
                             "아카네 리제"
                       ],
                       "parentId": "ag-1797897062019-zoqr",
-                      "collapsed": true
+                      "collapsed": false
                 },
                 {
                       "id": "ag-1797980140060-74a0",
@@ -4847,6 +4919,7 @@
     let lastSavedTrackSig = '';
     let isPersistingTrack = false;
     let savedLocalFileRef = null;
+    let modalAutoPrefilledArtist = '';
 
     // Playback state
     let currentTrackId = null;
@@ -8216,7 +8289,9 @@
         tags: document.getElementById('inputTags').value,
         memo: document.getElementById('inputMemo').value
       };
-      const hasAny = Boolean(draft.ytUrl.trim() || draft.directUrl.trim() || draft.title.trim() || draft.artist.trim() || draft.tags.trim() || draft.memo.trim());
+      const hasNonArtist = Boolean(draft.ytUrl.trim() || draft.directUrl.trim() || draft.title.trim() || draft.tags.trim() || draft.memo.trim());
+      const artistManuallyChanged = Boolean(draft.artist.trim()) && (!modalAutoPrefilledArtist || !artistEquals(draft.artist, modalAutoPrefilledArtist));
+      const hasAny = hasNonArtist || artistManuallyChanged;
       if (hasAny) {
         try { localStorage.setItem(DRAFT_KEY, JSON.stringify(draft)); } catch (_) {}
         setModalAutoSaveUI('임시 저장됨 (필수 항목 입력 시 자동 저장)', '');
@@ -8543,8 +8618,18 @@
         lastSavedTrackSig = getTrackFormPayload().sig;
         setModalAutoSaveUI('수정 후 2.5초 멈추면 자동 저장', '');
       } else {
+        modalAutoPrefilledArtist = '';
         const draft = loadTrackDraft();
-        if (draft && (draft.ytUrl || draft.directUrl || draft.title || draft.artist || draft.tags || draft.memo)) {
+        const hasRealDraft = Boolean(
+          draft && (
+            (draft.ytUrl && draft.ytUrl.trim()) ||
+            (draft.directUrl && draft.directUrl.trim()) ||
+            (draft.title && draft.title.trim()) ||
+            (draft.tags && draft.tags.trim()) ||
+            (draft.memo && draft.memo.trim())
+          )
+        );
+        if (hasRealDraft) {
           setModalSource(draft.sourceType || 'youtube');
           document.getElementById('inputYtUrl').value = draft.ytUrl || '';
           document.getElementById('inputDirectUrl').value = draft.directUrl || '';
@@ -8555,9 +8640,11 @@
           if (clearDraftBtn) clearDraftBtn.style.display = 'inline-flex';
           setModalAutoSaveUI('작성 중이던 내용 복구됨', 'pending');
         } else {
+          if (draft) clearTrackDraft();
           setModalSource('youtube');
           if (activeTab === 'library' && selectedArtist !== 'ALL' && !selectedArtist.startsWith('ag:')) {
             document.getElementById('inputArtist').value = selectedArtist;
+            modalAutoPrefilledArtist = selectedArtist;
           }
           setModalAutoSaveUI('입력 후 2.5초 멈추면 자동 저장', '');
         }
