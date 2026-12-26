@@ -15,6 +15,7 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.util.Log
 import android.view.View
 import android.view.ViewGroup
 import android.webkit.JavascriptInterface
@@ -27,6 +28,7 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.FrameLayout
 import android.widget.Toast
+import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
@@ -34,8 +36,14 @@ import androidx.webkit.WebViewAssetLoader
 
 class MainActivity : AppCompatActivity() {
 
+    companion object {
+        private const val TAG = "MyMusicHub"
+    }
+
     private var pausedByExternalAudio = false
     private var pendingBackupContent: String? = null
+    private var isActivityInForeground = false
+    private var lastServiceStartAttemptMs = 0L
 
     private val mainHandler = Handler(Looper.getMainLooper())
     private lateinit var webView: WebView
@@ -93,7 +101,8 @@ class MainActivity : AppCompatActivity() {
                     pausedByExternalAudio = false
                     mainHandler.removeCallbacks(autoResumeRunnable)
                     if (MediaBridge.serviceInstance == null) {
-                        startKeepAliveService()
+                        // Only start a new foreground service when app is in foreground (Android 12+ rule)
+                        startKeepAliveService(forceIfBackground = false)
                     }
                 } else if (!desired) {
                     pausedByExternalAudio = false
@@ -138,7 +147,7 @@ class MainActivity : AppCompatActivity() {
         ActivityResultContracts.RequestPermission()
     ) { granted ->
         if (granted) {
-            startKeepAliveService()
+            startKeepAliveService(forceIfBackground = false)
             MediaBridge.serviceInstance?.refreshMedia()
         } else {
             Toast.makeText(
@@ -204,6 +213,7 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
 
         pausedByExternalAudio = false
+        isActivityInForeground = true
 
         audioManager = getSystemService(Context.AUDIO_SERVICE) as AudioManager
         MediaBridge.onCommand = { cmd ->
@@ -212,7 +222,7 @@ class MainActivity : AppCompatActivity() {
         MediaBridge.onSeekTo = { posMs ->
             runOnUiThread { handleSeekTo(posMs) }
         }
-        startKeepAliveService()
+        startKeepAliveService(forceIfBackground = true)
         requestNotificationPermissionIfNeeded()
         try {
             audioManager.registerAudioPlaybackCallback(playbackCallback, mainHandler)
@@ -287,6 +297,47 @@ class MainActivity : AppCompatActivity() {
         }
 
         webView.loadUrl("https://appassets.androidplatform.net/assets/index.html")
+
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                if (::webView.isInitialized) {
+                    webView.evaluateJavascript(
+                        "(function(){try{return (typeof window.__handleAndroidBack==='function')?window.__handleAndroidBack():'pass';}catch(e){return 'pass';}})()"
+                    ) { result ->
+                        val handled = result != null && result.contains("handled")
+                        if (!handled) {
+                            if (MediaBridge.lastPlaying) {
+                                // Keep music playing smoothly in background instead of destroying the activity
+                                moveTaskToBack(true)
+                            } else {
+                                isEnabled = false
+                                onBackPressedDispatcher.onBackPressed()
+                                isEnabled = true
+                            }
+                        }
+                    }
+                } else if (MediaBridge.lastPlaying) {
+                    moveTaskToBack(true)
+                } else {
+                    isEnabled = false
+                    onBackPressedDispatcher.onBackPressed()
+                    isEnabled = true
+                }
+            }
+        })
+    }
+
+    override fun onStart() {
+        super.onStart()
+        isActivityInForeground = true
+        if (MediaBridge.lastPlaying && MediaBridge.serviceInstance == null) {
+            startKeepAliveService(forceIfBackground = false)
+        }
+    }
+
+    override fun onStop() {
+        isActivityInForeground = false
+        super.onStop()
     }
 
     private fun requestNotificationPermissionIfNeeded() {
@@ -496,7 +547,15 @@ class MainActivity : AppCompatActivity() {
         )
     }
 
-    private fun startKeepAliveService() {
+    private fun startKeepAliveService(forceIfBackground: Boolean = false) {
+        if (!forceIfBackground && !isActivityInForeground) {
+            return
+        }
+        val now = System.currentTimeMillis()
+        if (now - lastServiceStartAttemptMs < 1500L) {
+            return
+        }
+        lastServiceStartAttemptMs = now
         try {
             val svc = Intent(this, MusicForegroundService::class.java)
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -505,7 +564,8 @@ class MainActivity : AppCompatActivity() {
                 startService(svc)
             }
         } catch (e: Exception) {
-            Toast.makeText(this, "백그라운드 서비스 시작 생략: ${e.message}", Toast.LENGTH_SHORT).show()
+            // Silent log only — never spam Toasts when Android restricts background starts
+            Log.w(TAG, "Skipped foreground service start: ${e.message}")
         }
     }
 
