@@ -1167,31 +1167,6 @@
       line-height: 1.35;
     }
     .dup-warn.show { display: block; }
-    .yt-check-badge {
-      display: none;
-      font-size: 0.74rem;
-      font-weight: 600;
-      padding: 5px 9px;
-      border-radius: 8px;
-      margin-top: 6px;
-      line-height: 1.35;
-    }
-    .yt-check-badge.show { display: block; }
-    .yt-check-badge.checking {
-      color: var(--text-dim);
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid var(--border);
-    }
-    .yt-check-badge.ok {
-      color: #6ee7b7;
-      background: rgba(16, 185, 129, 0.12);
-      border: 1px solid rgba(16, 185, 129, 0.32);
-    }
-    .yt-check-badge.blocked {
-      color: #fca5a5;
-      background: rgba(239, 68, 68, 0.14);
-      border: 1px solid rgba(239, 68, 68, 0.42);
-    }
     .tag-preview {
       display: flex;
       flex-wrap: wrap;
@@ -2370,7 +2345,6 @@
           <label>유튜브 링크</label>
           <input type="text" id="inputYtUrl" placeholder="" />
           <div class="dup-warn" id="ytDupWarn"></div>
-          <div class="yt-check-badge" id="ytCheckBadge"></div>
         </div>
 
         <div class="form-group" id="fgUrl" style="display:none;">
@@ -2538,6 +2512,98 @@
     const defaultBackupData = {
           "tracks": [
                 {
+                      "id": "trk-1798297463082-eat14",
+                      "sourceType": "youtube",
+                      "ytId": "vZ5jJp_Qnww",
+                      "url": "https://www.youtube.com/watch?v=vZ5jJp_Qnww",
+                      "title": "晩餐歌",
+                      "artist": "유즈하 리코",
+                      "artists": [
+                            "유즈하 리코"
+                      ],
+                      "tags": [
+                            "스텔라이브",
+                            "커버곡",
+                            "Live"
+                      ],
+                      "memo": "만찬가",
+                      "repeat": false,
+                      "favorite": false
+                },
+                {
+                      "id": "trk-1798297400599-wezhg",
+                      "sourceType": "youtube",
+                      "ytId": "3X32pMbEqtc",
+                      "url": "https://www.youtube.com/watch?v=3X32pMbEqtc",
+                      "title": "내일 또 보자",
+                      "artist": "아이리 칸나",
+                      "artists": [
+                            "아이리 칸나"
+                      ],
+                      "tags": [
+                            "스텔라이브",
+                            "커버곡"
+                      ],
+                      "memo": "",
+                      "repeat": false,
+                      "favorite": false
+                },
+                {
+                      "id": "trk-1798297363785-8lftk",
+                      "sourceType": "youtube",
+                      "ytId": "XQlrQiS1MUU",
+                      "url": "https://www.youtube.com/watch?v=XQlrQiS1MUU",
+                      "title": "또 만나자가 있다면",
+                      "artist": "아이리 칸나",
+                      "artists": [
+                            "아이리 칸나"
+                      ],
+                      "tags": [
+                            "스텔라이브",
+                            "커버곡"
+                      ],
+                      "memo": "",
+                      "repeat": false,
+                      "favorite": false
+                },
+                {
+                      "id": "trk-1798297326641-ffv6b",
+                      "sourceType": "youtube",
+                      "ytId": "bZmP2Et8Vqk",
+                      "url": "https://www.youtube.com/watch?v=bZmP2Et8Vqk",
+                      "title": "晩餐歌",
+                      "artist": "아카네 리제",
+                      "artists": [
+                            "아카네 리제"
+                      ],
+                      "tags": [
+                            "스텔라이브",
+                            "커버곡",
+                            "Live"
+                      ],
+                      "memo": "만찬가",
+                      "repeat": false,
+                      "favorite": false
+                },
+                {
+                      "id": "trk-1798297290692-x2xer",
+                      "sourceType": "youtube",
+                      "ytId": "VsRyh2LOtBk",
+                      "url": "https://www.youtube.com/watch?v=VsRyh2LOtBk",
+                      "title": "晩餐歌",
+                      "artist": "아오쿠모 린",
+                      "artists": [
+                            "아오쿠모 린"
+                      ],
+                      "tags": [
+                            "스텔라이브",
+                            "커버곡"
+                      ],
+                      "memo": "만찬가",
+                      "repeat": false,
+                      "favorite": false
+                },
+                {
                       "id": "trk-1798295820600-z53sw",
                       "sourceType": "youtube",
                       "ytId": "ICurpF2RfLc",
@@ -2549,7 +2615,8 @@
                       ],
                       "tags": [
                             "스텔라이브",
-                            "커버곡"
+                            "커버곡",
+                            "Live"
                       ],
                       "memo": "만찬가",
                       "repeat": false,
@@ -3554,6 +3621,7 @@
                       "tags": [
                             "스텔라이브",
                             "커버곡",
+                            "듀엣",
                             "Live"
                       ],
                       "memo": "만찬가",
@@ -4847,7 +4915,8 @@
                 "리메이크",
                 "Live",
                 "발라드",
-                "이세계아이돌"
+                "이세계아이돌",
+                "듀엣"
           ],
           "artistGroups": [
                 {
@@ -4868,7 +4937,7 @@
                             "사키하네 후야"
                       ],
                       "parentId": "ag-1797897062019-zoqr",
-                      "collapsed": true
+                      "collapsed": false
                 },
                 {
                       "id": "ag-1797980117809-jugd",
@@ -4880,7 +4949,7 @@
                             "아카네 리제"
                       ],
                       "parentId": "ag-1797897062019-zoqr",
-                      "collapsed": true
+                      "collapsed": false
                 },
                 {
                       "id": "ag-1797980140060-74a0",
@@ -4892,7 +4961,7 @@
                             "하나코 나나"
                       ],
                       "parentId": "ag-1797897062019-zoqr",
-                      "collapsed": true
+                      "collapsed": false
                 },
                 {
                       "id": "ag-1797986040751-gq1p",
@@ -4954,8 +5023,8 @@
                 "holdLearned": true,
                 "qpHoldLearned": false,
                 "libShuffle": true,
-                "lastTrackId": "trk-1798272479186-4n5zz",
-                "lastScope": "pl:pl-default"
+                "lastTrackId": "trk-1798295820600-z53sw",
+                "lastScope": "artist:토키노 메리"
           }
     };
 
@@ -5098,6 +5167,7 @@
     let modalPlMoreOpen = false;
     let modalPlSearchQuery = '';
     const ytTitleCache = new Map();
+    const ytBlockedMap = new Map();
     let ytTitleFetchSeq = 0;
     let ytTitleFetchTimer = null;
     let currentYtTitleSuggestion = '';
@@ -6507,8 +6577,10 @@
             const code = e.data;
             let msg = `유튜브 재생 오류 (코드 ${code})`;
             if (code === 101 || code === 150) {
+              if (track && track.ytId) ytBlockedMap.set(track.ytId, '외부 재생(퍼가기)이 차단된 영상입니다. 다른 유튜브 링크를 권장합니다.');
               msg = `🚫 이 영상은 업로더/저작권자가 '외부 사이트 재생(퍼가기)'을 차단했습니다 (오류 ${code}). 오른쪽 버튼으로 유튜브에서 바로 들으세요.`;
             } else if (code === 100) {
+              if (track && track.ytId) ytBlockedMap.set(track.ytId, '삭제되었거나 비공개된 영상입니다.');
               msg = `🚫 삭제되었거나 비공개 처리된 유튜브 영상입니다 (오류 100).`;
             } else if (code === 2) {
               msg = `🚫 잘못된 유튜브 영상 ID입니다 (오류 2). 링크를 다시 확인해 주세요.`;
@@ -7886,7 +7958,6 @@
     }
 
     function clearSourceNotices() {
-      setYtCheckBadge('', '');
       for (const id of ['ytDupWarn', 'urlDupWarn']) {
         const box = document.getElementById(id);
         if (box) {
@@ -8402,90 +8473,20 @@
       row.classList.add('show');
     }
 
-    /* --- Pre-Check YouTube Embed Playability --- */
-    const ytPlayableCache = new Map();
-    let ytCheckSeq = 0;
-
-    function setYtCheckBadge(mode, text) {
-      const el = document.getElementById('ytCheckBadge');
-      if (!el) return;
-      el.classList.remove('show', 'checking', 'ok', 'blocked');
-      if (!mode || !text) {
-        el.textContent = '';
-        return;
-      }
-      el.textContent = text;
-      el.classList.add('show', mode);
-    }
-
-    window.__onNativeYtCheck = function (seq, ytId, status, reason) {
-      if (ytId && (status === 'ok' || status === 'blocked')) {
-        ytPlayableCache.set(ytId, { status, reason: reason || '' });
-      }
-      if (seq !== ytCheckSeq) return;
+    function notifyYtBlockedIfCurrent(ytId, reason) {
+      if (!ytId || !reason) return;
+      ytBlockedMap.set(ytId, reason);
       if (!document.getElementById('trackModal').classList.contains('open') || modalSource !== 'youtube') return;
       const curId = parseYouTubeId(document.getElementById('inputYtUrl').value.trim());
       if (curId !== ytId) return;
-
-      if (status === 'blocked') {
-        setYtCheckBadge('blocked', `🚫 앱 내 재생 불가 (${reason || '외부 재생 차단 영상'}) — 다른 유튜브 링크를 사용해 주세요`);
-      } else if (status === 'ok') {
-        setYtCheckBadge('ok', '✅ 앱 내 재생 가능한 영상입니다');
-      } else {
-        setYtCheckBadge('', '');
-      }
-    };
-
-    function runYtPlayabilityPreCheck(ytId) {
-      if (!ytId || modalSource !== 'youtube') {
-        setYtCheckBadge('', '');
-        return;
-      }
-      if (ytPlayableCache.has(ytId)) {
-        const cached = ytPlayableCache.get(ytId);
-        if (cached.status === 'blocked') {
-          setYtCheckBadge('blocked', `🚫 앱 내 재생 불가 (${cached.reason || '외부 재생 차단 영상'}) — 다른 유튜브 링크를 사용해 주세요`);
-        } else if (cached.status === 'ok') {
-          setYtCheckBadge('ok', '✅ 앱 내 재생 가능한 영상입니다');
-        }
-        return;
-      }
-
-      const seq = ++ytCheckSeq;
-      setYtCheckBadge('checking', '🔍 앱 내 재생 가능 여부 확인 중...');
-
-      // Prefer native Android background embed check (catches both uploader & Content ID blocks without interrupting audio)
-      if (window.NativeMedia && typeof window.NativeMedia.checkYoutubePlayable === 'function') {
-        try {
-          window.NativeMedia.checkYoutubePlayable(ytId, seq);
-          return;
-        } catch (_) {}
-      }
-
-      // Web fallback: check YouTube oEmbed status (401/403 = embed disabled, 404 = unavailable)
-      const ytUrl = encodeURIComponent('https://www.youtube.com/watch?v=' + ytId);
-      fetch(`https://www.youtube.com/oembed?url=${ytUrl}&format=json`)
-        .then(r => {
-          if (seq !== ytCheckSeq) return;
-          if (r.status === 401 || r.status === 403) {
-            window.__onNativeYtCheck(seq, ytId, 'blocked', '업로더가 외부 재생을 차단함');
-          } else if (r.status === 404) {
-            window.__onNativeYtCheck(seq, ytId, 'blocked', '삭제되었거나 비공개 영상');
-          } else if (r.ok) {
-            window.__onNativeYtCheck(seq, ytId, 'ok', '');
-          } else {
-            window.__onNativeYtCheck(seq, ytId, 'unknown', '');
-          }
-        })
-        .catch(() => {
-          if (seq === ytCheckSeq) setYtCheckBadge('', '');
-        });
+      showSourceNotice('ytDupWarn', `⚠️ ${reason}`);
     }
 
     function fetchYouTubeOEmbedFast(ytId) {
       const ytUrl = encodeURIComponent('https://www.youtube.com/watch?v=' + ytId);
+      const ytOfficial = `https://www.youtube.com/oembed?url=${ytUrl}&format=json`;
       const endpoints = [
-        `https://www.youtube.com/oembed?url=${ytUrl}&format=json`,
+        ytOfficial,
         `https://noembed.com/embed?url=${ytUrl}`
       ];
       return new Promise((resolve) => {
@@ -8493,7 +8494,16 @@
         let failedCount = 0;
         endpoints.forEach(ep => {
           fetch(ep)
-            .then(r => (r.ok ? r.json() : Promise.reject()))
+            .then(r => {
+              if (ep === ytOfficial) {
+                if (r.status === 401 || r.status === 403) {
+                  notifyYtBlockedIfCurrent(ytId, '외부 재생(퍼가기)이 차단된 영상입니다. 다른 유튜브 링크를 권장합니다.');
+                } else if (r.status === 404) {
+                  notifyYtBlockedIfCurrent(ytId, '삭제되었거나 비공개된 영상입니다.');
+                }
+              }
+              return r.ok ? r.json() : Promise.reject();
+            })
             .then(data => {
               if (!settled && data && data.title) {
                 settled = true;
@@ -8515,21 +8525,24 @@
       clearTimeout(ytTitleFetchTimer);
       if (modalSource !== 'youtube') {
         hideYtTitleSuggestion();
-        setYtCheckBadge('', '');
         return;
       }
       const ytId = parseYouTubeId(document.getElementById('inputYtUrl').value.trim());
       if (!ytId) {
         hideYtTitleSuggestion();
-        setYtCheckBadge('', '');
         return;
       }
 
-      // Always pre-check playability even if title is already typed
-      runYtPlayabilityPreCheck(ytId);
+      // Only show warning for 100% confirmed blocked videos (never on normal playable videos)
+      if (ytBlockedMap.has(ytId)) {
+        showSourceNotice('ytDupWarn', `⚠️ ${ytBlockedMap.get(ytId)}`);
+      }
 
       const titleInp = document.getElementById('inputTitle');
-      if (titleInp && titleInp.value.trim()) { hideYtTitleSuggestion(); return; }
+      if (titleInp && titleInp.value.trim()) {
+        hideYtTitleSuggestion();
+        return;
+      }
 
       if (ytTitleCache.has(ytId)) {
         showYtTitleSuggestion(ytTitleCache.get(ytId));
