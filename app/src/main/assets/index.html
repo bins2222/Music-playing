@@ -6500,6 +6500,32 @@
             ];
             state.selectedPlaylistId = 'pl-default';
           }
+          // One-time safe merge for the 139-track embedded backup (if device localStorage had older 126-track data)
+          try {
+            if (!localStorage.getItem('mymusic_hub_v5_merged_139')) {
+              const existIds = new Set(state.tracks.map(t => t && t.id).filter(Boolean));
+              const existYtIds = new Set(state.tracks.map(t => t && t.sourceType === 'youtube' && t.ytId).filter(Boolean));
+              const toAdd = [];
+              for (const dt of (defaultBackupData.tracks || [])) {
+                if (!dt || !dt.id) continue;
+                if (existIds.has(dt.id)) continue;
+                if (dt.sourceType === 'youtube' && dt.ytId && existYtIds.has(dt.ytId)) continue;
+                toAdd.push(normalizeTrack(JSON.parse(JSON.stringify(dt))));
+                existIds.add(dt.id);
+                if (dt.ytId) existYtIds.add(dt.ytId);
+              }
+              if (toAdd.length > 0) {
+                state.tracks = [...toAdd, ...state.tracks];
+                for (const ca of (defaultBackupData.customArtists || [])) {
+                  if (!state.customArtists.some(ex => artistEquals(ex, ca))) {
+                    state.customArtists.push(ca);
+                  }
+                }
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+              }
+              localStorage.setItem('mymusic_hub_v5_merged_139', '1');
+            }
+          } catch (_) {}
           ensurePlaylists();
           activePlaybackScope = `pl:${state.selectedPlaylistId}`;
         } else {
