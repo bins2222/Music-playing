@@ -179,10 +179,6 @@ class MusicForegroundService : Service() {
                 startForeground(NOTIF_ID, notification)
             }
             isInForeground = true
-            // Detach immediately so the notification can be swiped away even while playing
-            detachForegroundKeepNotification()
-            val nm = getSystemService(NotificationManager::class.java)
-            nm?.notify(NOTIF_ID, notification)
             true
         } catch (_: Exception) {
             false
@@ -239,9 +235,23 @@ class MusicForegroundService : Service() {
             mediaSession?.isActive = true
             updateSessionMetadataAndState(forceMeta = true)
             val notification = buildNotification()
-            detachForegroundKeepNotification()
-            val nm = getSystemService(NotificationManager::class.java)
-            nm?.notify(NOTIF_ID, notification)
+            if (MediaBridge.lastPlaying) {
+                // Keep true foreground service alive while playing so Android never kills audio in background
+                if (!isInForeground) {
+                    if (!enterForeground(notification)) {
+                        val nm = getSystemService(NotificationManager::class.java)
+                        nm?.notify(NOTIF_ID, notification)
+                    }
+                } else {
+                    val nm = getSystemService(NotificationManager::class.java)
+                    nm?.notify(NOTIF_ID, notification)
+                }
+            } else {
+                // When paused, detach foreground so notification can be swiped away cleanly on all Android versions
+                detachForegroundKeepNotification()
+                val nm = getSystemService(NotificationManager::class.java)
+                nm?.notify(NOTIF_ID, notification)
+            }
         } catch (_: Exception) {
         }
     }
@@ -383,7 +393,7 @@ class MusicForegroundService : Service() {
             .setDeleteIntent(actionPendingIntent(ACTION_DISMISS, 4))
             .setCategory(Notification.CATEGORY_TRANSPORT)
             .setVisibility(Notification.VISIBILITY_PUBLIC)
-            .setOngoing(false)
+            .setOngoing(playing)
             .setOnlyAlertOnce(true)
             .addAction(rewindAction)
             .addAction(prevAction)
