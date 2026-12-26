@@ -2511,6 +2511,96 @@
     const defaultBackupData = {
           "tracks": [
                 {
+                      "id": "trk-1798274458504-80yc9",
+                      "sourceType": "youtube",
+                      "ytId": "ItUC9TPcb08",
+                      "url": "https://www.youtube.com/watch?v=ItUC9TPcb08",
+                      "title": "To. X",
+                      "artist": "아오쿠모 린",
+                      "artists": [
+                            "아오쿠모 린"
+                      ],
+                      "tags": [
+                            "스텔라이브",
+                            "커버곡"
+                      ],
+                      "memo": "",
+                      "repeat": false,
+                      "favorite": false
+                },
+                {
+                      "id": "trk-1798274431364-779y1",
+                      "sourceType": "youtube",
+                      "ytId": "Bhe35DpMlzk",
+                      "url": "https://www.youtube.com/watch?v=Bhe35DpMlzk",
+                      "title": "PLAY",
+                      "artist": "아오쿠모 린",
+                      "artists": [
+                            "아오쿠모 린"
+                      ],
+                      "tags": [
+                            "스텔라이브",
+                            "커버곡"
+                      ],
+                      "memo": "",
+                      "repeat": false,
+                      "favorite": false
+                },
+                {
+                      "id": "trk-1798274418721-9wlh3",
+                      "sourceType": "youtube",
+                      "ytId": "zHbh6KO1dFo",
+                      "url": "https://www.youtube.com/watch?v=zHbh6KO1dFo",
+                      "title": "All I Want For Christmas Is You",
+                      "artist": "아오쿠모 린",
+                      "artists": [
+                            "아오쿠모 린"
+                      ],
+                      "tags": [
+                            "스텔라이브",
+                            "커버곡"
+                      ],
+                      "memo": "",
+                      "repeat": false,
+                      "favorite": false
+                },
+                {
+                      "id": "trk-1798274405363-nt23g",
+                      "sourceType": "youtube",
+                      "ytId": "rFOYNcD51S0",
+                      "url": "https://www.youtube.com/watch?v=rFOYNcD51S0",
+                      "title": "Toxic till the end",
+                      "artist": "아오쿠모 린",
+                      "artists": [
+                            "아오쿠모 린"
+                      ],
+                      "tags": [
+                            "스텔라이브",
+                            "커버곡"
+                      ],
+                      "memo": "",
+                      "repeat": false,
+                      "favorite": false
+                },
+                {
+                      "id": "trk-1798274381226-5san4",
+                      "sourceType": "youtube",
+                      "ytId": "ebnM6X6B1Yg",
+                      "url": "https://www.youtube.com/watch?v=ebnM6X6B1Yg",
+                      "title": "ハッピーエンド",
+                      "artist": "아오쿠모 린",
+                      "artists": [
+                            "아오쿠모 린"
+                      ],
+                      "tags": [
+                            "스텔라이브",
+                            "커버곡"
+                      ],
+                      "memo": "",
+                      "repeat": false,
+                      "favorite": false
+                },
+                {
                       "id": "trk-1798273663091-0w1u9",
                       "sourceType": "youtube",
                       "ytId": "yuxa6o1_scc",
@@ -7863,7 +7953,7 @@
       return dup;
     }
 
-    /* --- Smart YouTube Title Suggestion (Fast Race + Language Detection + Bilingual Auto-Expand) --- */
+    /* --- Smart YouTube Title Suggestion (Fast Race + Artist/Cover Credit Stripping + Bilingual Auto-Expand) --- */
     const KNOWN_ORIG_ARTISTS = [
       'yoasobi', '요아소비', '美波', '미나미', 'minami', '米津玄師', '요네즈 켄시', 'kenshi yonezu',
       'ado', '아도', 'back number', '백넘버', 'official髭男dism', '히게단', 'higedan',
@@ -7874,9 +7964,13 @@
       'natori', '나토리', 'tuki.', 'tuki', 'orangestar', 'deco*27', 'kanaria', 'ayase',
       'eve', '이브', 'radwimps', '래드윔프스', 'one ok rock', '원오크락', 'spyair', '스파이에어',
       'bump of chicken', 'kenshi', '유이카', 'yuika', '『ユイカ』', 'ユイカ',
+      '태연', 'taeyeon', '로제', 'rosé', 'rose', '청하', 'chungha', '머라이어 캐리', 'mariah carey',
       '벤', 'ben', '거미', '다비치', '나얼', 'akmu', '악뮤', '악동뮤지션', '윤하', '아이유', 'iu',
-      '임재현', '박효신', '성시경', '폴킴', '태연', '볼빨간사춘기', '데이식스', 'day6',
-      '스텔라이브', 'stellive', '이세계아이돌', 'isedol', '버튜버', 'vtuber'
+      '임재현', '박효신', '성시경', '폴킴', '볼빨간사춘기', '데이식스', 'day6',
+      '뉴진스', 'newjeans', '에스파', 'aespa', '아이브', 'ive', '르세라핌', 'le sserafim',
+      '블랙핑크', 'blackpink', '트와이스', 'twice', '방탄소년단', 'bts', '세븐틴', 'seventeen',
+      '스텔라이브', 'stellive', '이세계아이돌', 'isedol', '버튜버', 'vtuber',
+      'rin', 'riko', 'lize', 'hina', 'kanna', 'nana', 'shibuki', 'tabi', 'yuni', 'mashiro', 'huya', 'toa', 'meri', 'hiyori', 'rang'
     ];
 
     const SONG_BILINGUAL_PAIRS = [
@@ -7888,6 +7982,7 @@
       ['星座になれたら', '별자리가 될 수 있다면'], ['ベテルギウス', '베텔기우스'], ['雪の華', '눈의 꽃'],
       ['アスノヨゾラ哨戒班', '내일의 밤하늘 초계반'], ['サクラキミワタシ', '벚꽃, 너, 그리고 나'],
       ['ヘイセイレトロ', '헤이세이 레트로'], ['フィナーレ', '피날레'], ['うたたね', '선잠'],
+      ['ライラック', '라일락'], ['ハッピーエンド', '해피엔드'], ['ロストワンの号哭', '로스트원의 호곡'],
       ['Lemon', '레몬'], ['KICK BACK', '킥백'], ['新時代', '신시대'], ['マリーゴールド', '마리골드'],
       ['Pretender', '프리텐더'], ['ドライフラワー', '드라이 플라워'], ['インフェルノ', '인페르노'],
       ['青い珊瑚礁', '푸른 산호초'], ['Overdose', '오버도즈'], ['NIGHT DANCER', '나이트 댄서'],
@@ -7942,7 +8037,7 @@
       s = s.replace(/\b(?:official\s*music\s*video|official\s*video|official\s*audio|official\s*lyric\s*video|official\s*mv|music\s*video|lyric\s*video|m\/v|mv)\b/gi, ' ');
       s = s.replace(/\b(?:covered|cover|sung|vocal)\s*by\b.*$/gi, ' ');
       s = s.replace(/\b(?:feat\.?|ft\.?|prod\.?)\s+[^|/｜()\[\]【】]+/gi, ' ');
-      s = s.replace(/(?:歌ってみた|弾き語り|フルver\.?|full\s*ver\.?|short\s*ver\.?|live\s*ver\.?|acoustic\s*ver\.?|cover\s*ver\.?|커버곡|커버|노래방송|노래방|풀버전|쇼츠|직캠|다시보기|하이라이트|클립|가사\s*\/?\s*해석|한글\s*자막|한국어\s*자막)/gi, ' ');
+      s = s.replace(/(?:歌ってみた|弾き語り|フルver\.?|full\s*ver\.?|short\s*ver\.?|live\s*ver\.?|acoustic\s*ver\.?|cover\s*ver\.?|ver\.|버전|커버곡|커버|노래방송|노래방|풀버전|쇼츠|직캠|다시보기|하이라이트|클립|가사\s*\/?\s*해석|한글\s*자막|한국어\s*자막|원곡)/gi, ' ');
       s = s.replace(/\s+/g, ' ').replace(/^[\-–—·:_|/｜~,\s]+|[\-–—·:_|/｜~,\s]+$/g, '').trim();
       return s;
     }
@@ -7951,11 +8046,17 @@
       const key = normalizeKey(clean);
       const compact = normalizeCompactKey(clean);
       if (!key) return false;
+      // Also strip common Korean honorifics/particles at end of artist name (e.g., "린님", "린의", "린이", "리코가")
+      const stem = clean.replace(/(?:님|의|이|가|은|는|씨|쨩|짱|ver\.?)$/i, '').trim();
+      const stemKey = normalizeKey(stem);
+      const stemCompact = normalizeCompactKey(stem);
+
       for (const a of authorNames) {
         const ak = normalizeKey(a);
         const ac = normalizeCompactKey(a);
         if (!ak) continue;
         if (key === ak || compact === ac) return true;
+        if (stemKey && (stemKey === ak || stemCompact === ac)) return true;
         if (compact.length >= 2 && ac.length >= 2 && (compact === ac + 'official' || compact === ac + 'topic' || compact === ac + 'ch' || compact === ac + 'channel')) {
           return true;
         }
@@ -7966,20 +8067,26 @@
     function isNoiseOrArtistSegment(seg, authorNames) {
       const clean = stripYtNoiseText(seg);
       if (!clean) return true;
-      if (/^(?:cover|covered|mv|m\/v|pv|live|audio|official|ost|ver\.?|full|short|clip|teaser|remix|inst|mr|karaoke|lyrics?|sub|원곡|커버|커버곡|라이브|공식|오피셜|뮤비|가사|자막|해석|발음|번역|노래|노래방|노래방송|방송|클립|직캠|다시보기|하이라이트)$/i.test(clean)) {
+      if (/^(?:cover|covered|mv|m\/v|pv|live|audio|official|ost|ver\.?|full|short|clip|teaser|remix|inst|mr|karaoke|lyrics?|sub|원곡|커버|커버곡|라이브|공식|오피셜|뮤비|가사|자막|해석|발음|번역|노래|노래방|노래방송|방송|클립|직캠|다시보기|하이라이트|부른|불러보았다|불러봤다)$/i.test(clean)) {
         return true;
       }
-      return isKnownArtistName(clean, authorNames);
+      if (isKnownArtistName(clean, authorNames)) return true;
+
+      // Check if every word in this segment is either an artist name/short-name or cover/live noise
+      const words = clean.split(/[\s,·&×x+]+/).filter(Boolean);
+      if (words.length > 0 && words.every(w => isKnownArtistName(w, authorNames) || /^(?:cover|covered|live|ver\.?|full|short|ost|mv|커버|커버곡|라이브|버전|노래|클립|직캠|부른|원곡)$/i.test(w))) {
+        return true;
+      }
+      return false;
     }
 
     function stripLeadingKnownArtist(seg, authorNames) {
       let s = stripYtNoiseText(seg);
       if (!s) return '';
-      // Strip "요아소비 용사" -> "용사", "유즈하 리코 열애중" -> "열애중"
       const sortedAuthors = Array.from(authorNames).sort((a, b) => b.length - a.length);
       for (const a of sortedAuthors) {
         const aClean = stripYtNoiseText(a);
-        if (!aClean || aClean.length < 2) continue;
+        if (!aClean || aClean.length < 1) continue;
         const sLow = normalizeKey(s);
         const aLow = normalizeKey(aClean);
         if (sLow.startsWith(aLow + ' ') && s.length > aClean.length + 1) {
@@ -8005,31 +8112,40 @@
       if (!s) return [];
 
       const authorNames = new Set(KNOWN_ORIG_ARTISTS);
-      const addAuthor = (n) => {
+      const addAuthor = (n, splitParts = false) => {
         const c = String(n || '').normalize('NFC').trim();
         if (!c) return;
         authorNames.add(c);
         const stripped = c.replace(/\s*(?:-\s*topic|official|channel|ch\.?|tv|music|vevo|공식|채널)\s*$/gi, '').trim();
         if (stripped) authorNames.add(stripped);
+        // For multi-word registered artists like "아오쿠모 린", "유즈하 리코", also add their given/short name ("린", "리코", "아오쿠모")
+        if (splitParts) {
+          const parts = stripped.split(/\s+/).filter(Boolean);
+          if (parts.length >= 2) {
+            for (const p of parts) {
+              if (p.length >= 1) authorNames.add(p);
+            }
+          }
+        }
       };
       if (authorName) {
-        addAuthor(authorName);
+        addAuthor(authorName, true);
         authorName.split(/[|/｜\-–—·,()\[\]【】]/).forEach(part => {
           const p = part.trim();
-          if (p.length >= 2) addAuthor(p);
+          if (p.length >= 2) addAuthor(p, true);
         });
       }
-      for (const [name] of getAllArtists()) addAuthor(name);
-      for (const ag of (state.artistGroups || [])) addAuthor(ag.name);
+      for (const [name] of getAllArtists()) addAuthor(name, true);
+      for (const ag of (state.artistGroups || [])) addAuthor(ag.name, false);
 
-      // 1. Capture meaningful bracket contents (possible translations) and strip noisy brackets
+      // 1. Capture meaningful bracket contents (possible translations) and strip noisy/credit brackets
       const bracketCandidates = [];
-      const noiseBracketRe = /(?:official|m\/?v|music\s*video|lyric|audio|live|cover|covered|ver\.?|short|full|pv|feat\.?|ft\.?|sub|ost|clip|teaser|remix|acoustic|inst|karaoke|mr|4k|hd|가사|자막|해석|발음|번역|커버|뮤비|오피셜|공식|라이브|노래방|노래방송|풀버전|쇼츠|직캠|다시보기|클립|歌ってみた|公式|弾き語り|和訳|스텔라이브|stellive|이세계아이돌|isedol|by\s+)/i;
+      const noiseBracketRe = /(?:official|m\/?v|music\s*video|lyric|audio|live|cover|covered|ver\.?|short|full|pv|feat\.?|ft\.?|sub|ost|clip|teaser|remix|acoustic|inst|karaoke|mr|4k|hd|가사|자막|해석|발음|번역|커버|뮤비|오피셜|공식|라이브|노래방|노래방송|풀버전|쇼츠|직캠|다시보기|클립|원곡|歌ってみた|公式|弾き語り|和訳|스텔라이브|stellive|이세계아이돌|isedol|by\s+)/i;
 
       s = s.replace(/[\[\(【〔《]([^\]\)】〕》]{1,70})[\]\)】〕》]/g, (full, inner) => {
+        if (noiseBracketRe.test(inner)) return ' ';
         const t = stripLeadingKnownArtist(inner, authorNames);
-        if (!t) return ' ';
-        if (noiseBracketRe.test(inner) || isNoiseOrArtistSegment(t, authorNames)) {
+        if (!t || isNoiseOrArtistSegment(t, authorNames)) {
           return ' ';
         }
         bracketCandidates.push(t);
@@ -8049,9 +8165,18 @@
         return ' ' + inner + ' ';
       });
 
-      // 3. Split remaining text on major separators (handle "Artist - Title" smartly)
+      // 3. Split remaining text on major separators (handle "Artist - Title" & credit segments smartly)
       const rawSegments = s
         .split(/\s*(?:\||｜|\/\/|\/|／|\s-\s|\s—\s|\s–\s|\s_\s)\s*/)
+        .filter(rawSeg => {
+          // Drop segments that are clearly cover/live credits like "린 커버", "아오쿠모 린 라이브"
+          const t = rawSeg.trim();
+          if (!t) return false;
+          if (/(?:커버|cover|라이브|live|노래방|클립|직캠|다시보기)/i.test(t) && isNoiseOrArtistSegment(t, authorNames)) {
+            return false;
+          }
+          return true;
+        })
         .map(seg => stripLeadingKnownArtist(seg, authorNames))
         .filter(seg => seg && !isNoiseOrArtistSegment(seg, authorNames));
 
