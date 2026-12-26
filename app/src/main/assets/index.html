@@ -8828,7 +8828,7 @@
       while ((pm = inlinePairRe.exec(s)) !== null) {
         const left = stripLeadingKnownArtist(pm[1], authorNames);
         if (!left || isNoiseOrArtistSegment(left, authorNames)) continue;
-        const subs = pm[2].split(/\s+/\s+|\s*(?:／|·)\s*/);
+        const subs = pm[2].split(/\s+\/\s+|\s*(?:／|·)\s*/);
         for (const sub of subs) {
           const right = stripLeadingKnownArtist(sub, authorNames);
           if (right && !isNoiseOrArtistSegment(right, authorNames)) {
@@ -8847,7 +8847,7 @@
           return ' ';
         }
         YT_MEDIA_CONTEXT_RE.lastIndex = 0;
-        const subs = inner.split(/\s+/\s+|\s*／\s*/);
+        const subs = inner.split(/\s+\/\s+|\s*／\s*/);
         for (const sub of subs) {
           const t = stripLeadingKnownArtist(sub, authorNames);
           if (t && !isNoiseOrArtistSegment(t, authorNames)) bracketCandidates.push(t);
