@@ -8261,12 +8261,16 @@
         return;
       }
       currentYtTitleSuggestion = list[0].text;
+      const koItem = list.find(it => it.code === 'ko');
       const row = document.getElementById('ytTitleSuggestRow');
       if (!row) return;
       row.innerHTML = list.map(item => {
         const icon = item.icon || '💡';
         const label = item.label || '제목 추천';
-        return `<button type="button" class="title-suggest-chip" data-suggest-title="${escapeHtml(item.text)}">${icon} ${escapeHtml(label)}: ${escapeHtml(item.text)}</button>`;
+        const autoMemo = (item.code !== 'ko' && koItem && koItem.text && normalizeKey(koItem.text) !== normalizeKey(item.text))
+          ? koItem.text
+          : '';
+        return `<button type="button" class="title-suggest-chip" data-suggest-title="${escapeHtml(item.text)}" data-suggest-memo="${escapeHtml(autoMemo)}">${icon} ${escapeHtml(label)}: ${escapeHtml(item.text)}</button>`;
       }).join('');
       row.classList.add('show');
     }
@@ -8870,6 +8874,11 @@
       const btn = e.target.closest('[data-suggest-title]');
       if (!btn) return;
       document.getElementById('inputTitle').value = btn.dataset.suggestTitle || '';
+      const autoMemo = btn.dataset.suggestMemo || '';
+      const memoInp = document.getElementById('inputMemo');
+      if (autoMemo && memoInp && !memoInp.value.trim()) {
+        memoInp.value = autoMemo;
+      }
       hideYtTitleSuggestion();
       scheduleTrackAutoSave();
       document.getElementById('inputTitle').focus();
@@ -11862,6 +11871,44 @@
       s.async = true;
       document.head.appendChild(s);
     }
+
+    // Smart Android Back-Button Handler (closes modals/menus/bulk-mode before minimizing app)
+    window.__handleAndroidBack = function() {
+      const sleepMenu = document.getElementById('sleepTimerMenu');
+      if (sleepMenu && sleepMenu.classList.contains('open')) {
+        sleepMenu.classList.remove('open');
+        return 'handled';
+      }
+      if (document.getElementById('groupManageModal').classList.contains('open')) {
+        closeGroupManageModal();
+        return 'handled';
+      }
+      if (document.getElementById('addFromLibModal').classList.contains('open')) {
+        closeAddFromLibModal();
+        return 'handled';
+      }
+      if (document.getElementById('plPickerModal').classList.contains('open')) {
+        closePlPickerModal();
+        return 'handled';
+      }
+      if (document.getElementById('trackModal').classList.contains('open')) {
+        closeModal(true);
+        return 'handled';
+      }
+      if (plBulkMode) {
+        plBulkMode = false;
+        plBulkSelected.clear();
+        renderPlaylist();
+        return 'handled';
+      }
+      if (libBulkMode) {
+        libBulkMode = false;
+        libBulkSelected.clear();
+        renderLibrary();
+        return 'handled';
+      }
+      return 'pass';
+    };
 
     (function init() {
       if (location.protocol === 'file:') {
