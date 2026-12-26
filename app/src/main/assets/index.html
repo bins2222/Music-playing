@@ -6751,6 +6751,26 @@
       return null;
     }
 
+    function findSameArtistTitleDuplicate(title, artists, memo = '', excludeId = '') {
+      const tKey = normalizeCompactKey(title);
+      const mKey = normalizeCompactKey(memo);
+      if (!tKey || !Array.isArray(artists) || !artists.length) return null;
+      const aKeys = new Set(artists.map(normalizeKey).filter(Boolean));
+      if (!aKeys.size) return null;
+
+      return state.tracks.find(t => {
+        if (!t || t.id === excludeId) return false;
+        const hasSameArtist = getTrackArtists(t).some(a => aKeys.has(normalizeKey(a)));
+        if (!hasSameArtist) return false;
+        const existTitleKey = normalizeCompactKey(t.title);
+        const existMemoKey = normalizeCompactKey(t.memo || '');
+        if (existTitleKey && existTitleKey === tKey) return true;
+        if (existMemoKey && existMemoKey === tKey) return true;
+        if (mKey && existTitleKey && existTitleKey === mKey) return true;
+        return false;
+      }) || null;
+    }
+
     // If a duplicate link is entered, immediately clear the duplicate input (and remove any just-created session track)
     function purgeDuplicateInputIfNeeded() {
       const editId = document.getElementById('editTrackId').value;
@@ -6812,32 +6832,94 @@
       return dup;
     }
 
-    /* --- Smart YouTube Title Suggestion (Korean / Foreign Dual Extraction) --- */
+    /* --- Smart YouTube Title Suggestion (Fast Race + Language Detection + Bilingual Auto-Expand) --- */
+    const KNOWN_ORIG_ARTISTS = [
+      'yoasobi', '요아소비', '美波', '미나미', 'minami', '米津玄師', '요네즈 켄시', 'kenshi yonezu',
+      'ado', '아도', 'back number', '백넘버', 'official髭男dism', '히게단', 'higedan',
+      'vaundy', '바운디', 'mrs. green apple', '미세스 그린 애플', '優里', '유우리', 'yuuri',
+      'あいみょん', '아이묭', 'aimyon', 'ヨルシカ', '요루시카', 'yorushika',
+      'ずっと真夜中でいいのに', '즛토마요', 'zutomayo', 'lisa', '리사', 'aimer', '에메',
+      '宇多田ヒカル', '우타다 히카루', '藤井風', '후지이 카제', 'king gnu', '킹누',
+      'natori', '나토리', 'tuki.', 'tuki', 'orangestar', 'deco*27', 'kanaria', 'ayase',
+      'eve', '이브', 'radwimps', '래드윔프스', 'one ok rock', '원오크락', 'spyair', '스파이에어',
+      'bump of chicken', 'kenshi', '유이카', 'yuika', '『ユイカ』', 'ユイカ',
+      '벤', 'ben', '거미', '다비치', '나얼', 'akmu', '악뮤', '악동뮤지션', '윤하', '아이유', 'iu',
+      '임재현', '박효신', '성시경', '폴킴', '태연', '볼빨간사춘기', '데이식스', 'day6',
+      '스텔라이브', 'stellive', '이세계아이돌', 'isedol', '버튜버', 'vtuber'
+    ];
+
+    const SONG_BILINGUAL_PAIRS = [
+      ['勇者', '용사'], ['夜に駆ける', '밤을 달리다'], ['アイドル', '아이돌'], ['群青', '군청'], ['怪物', '괴물'],
+      ['晩餐歌', '만찬가'], ['カワキヲアメク', '목마름을 외치다'], ['かくれんぼ', '숨바꼭질'], ['ヒロイン', '히로인'],
+      ['灰色と青', '잿빛과 푸름'], ['都落ち', '낙향'], ['炎', '불꽃'], ['紅蓮華', '홍련화'], ['第六感', '제육감'],
+      ['東京テディベア', '도쿄 테디베어'], ['ゆうれいになりたい', '유령이 되고싶어'], ['好きだから。', '좋아하니까'],
+      ['回る空うさぎ', '회전하는 하늘 토끼'], ['瞬き', '깜빡임'], ['鏡花水月', '경화수월'], ['シルシ', '증표'],
+      ['星座になれたら', '별자리가 될 수 있다면'], ['ベテルギウス', '베텔기우스'], ['雪の華', '눈의 꽃'],
+      ['アスノヨゾラ哨戒班', '내일의 밤하늘 초계반'], ['サクラキミワタシ', '벚꽃, 너, 그리고 나'],
+      ['ヘイセイレトロ', '헤이세이 레트로'], ['フィナーレ', '피날레'], ['うたたね', '선잠'],
+      ['Lemon', '레몬'], ['KICK BACK', '킥백'], ['新時代', '신시대'], ['マリーゴールド', '마리골드'],
+      ['Pretender', '프리텐더'], ['ドライフラワー', '드라이 플라워'], ['インフェルノ', '인페르노'],
+      ['青い珊瑚礁', '푸른 산호초'], ['Overdose', '오버도즈'], ['NIGHT DANCER', '나이트 댄서'],
+      ['一輪花', '일륜화'], ['地獄恋文', '지옥연문'], ['孤独の鯨', '고독한 고래'], ['星街駅で', '별무리 역에서'],
+      ['純恋愛のインゴット', '순연애의 잉곳'], ['月面着陸計画', '월면착륙계획'], ['愛するように', '사랑하듯이'],
+      ['クリスマスソング', '크리스마스 송'], ['366日', '366일'], ['水平線', '수평선'], ['高嶺の花子さん', '타카네노 하나코상'],
+      ['春を告げる', '봄을 고하다'], ['ただ君に晴れ', '그저 네게 맑아라'], ['花に亡霊', '꽃에 망령'],
+      ['秒針を噛む', '초침을 깨물다'], ['お勉強しといてよ', '공부해 둬'], ['踊り子', '무희'], ['怪獣の花唄', '괴수의 꽃노래']
+    ];
+
+    function detectTitleLanguage(text) {
+      const s = String(text || '');
+      if (/[가-힣]/.test(s)) return { code: 'ko', label: '한국어', icon: '🇰🇷' };
+      if (/[\u3040-\u30ff]/.test(s)) return { code: 'ja', label: '일본어', icon: '🇯🇵' };
+      if (/[\u4e00-\u9fff\u3400-\u4dbf]/.test(s)) return { code: 'ja', label: '일본어', icon: '🇯🇵' };
+      if (/[A-Za-z]/.test(s)) return { code: 'en', label: '영어', icon: '🇺🇸' };
+      return { code: 'other', label: '제목 추천', icon: '💡' };
+    }
+
+    function lookupBilingualCounterparts(titleText) {
+      const k = normalizeCompactKey(titleText);
+      if (!k) return [];
+      const found = [];
+      const pushIfNew = (val) => {
+        const c = String(val || '').trim();
+        if (!c || normalizeCompactKey(c) === k) return;
+        if (!found.some(x => normalizeCompactKey(x) === normalizeCompactKey(c))) found.push(c);
+      };
+
+      // 1. Built-in J-pop / Cover song dictionary
+      for (const [a, b] of SONG_BILINGUAL_PAIRS) {
+        if (normalizeCompactKey(a) === k) pushIfNew(b);
+        else if (normalizeCompactKey(b) === k) pushIfNew(a);
+      }
+
+      // 2. Dynamic lookup from user's own library (title <-> memo)
+      for (const t of (state.tracks || [])) {
+        if (!t || !t.title || !t.memo) continue;
+        if (normalizeCompactKey(t.title) === k) pushIfNew(t.memo);
+        else if (normalizeCompactKey(t.memo) === k) pushIfNew(t.title);
+      }
+      return found;
+    }
+
     function stripYtNoiseText(str) {
       let s = String(str || '').normalize('NFC').trim();
       if (!s) return '';
-      // Remove decorative leading/trailing symbols & music emojis
       s = s.replace(/[🎵🎶✨🔥★☆♪♫🎧🎤▶▷●○◆◇■□※‼⁉️❤️💙💜🖤🤍💗💓💞💕💖💘❣️]+/g, ' ');
-      // Remove hashtags
       s = s.replace(/#[^\s#]+/g, ' ');
-      // Remove common suffix/inline credits
+      // Remove dates like 2024.12.25, 241225, 2024/12/25
+      s = s.replace(/\b(?:20\d{2}[./\-]\d{1,2}[./\-]\d{1,2}|\d{6})\b/g, ' ');
       s = s.replace(/\b(?:official\s*music\s*video|official\s*video|official\s*audio|official\s*lyric\s*video|official\s*mv|music\s*video|lyric\s*video|m\/v|mv)\b/gi, ' ');
       s = s.replace(/\b(?:covered|cover|sung|vocal)\s*by\b.*$/gi, ' ');
       s = s.replace(/\b(?:feat\.?|ft\.?|prod\.?)\s+[^|/｜()\[\]【】]+/gi, ' ');
-      s = s.replace(/(?:歌ってみた|弾き語り|フルver\.?|full\s*ver\.?|short\s*ver\.?|live\s*ver\.?|acoustic\s*ver\.?|cover\s*ver\.?|커버곡|커버|노래방|풀버전|쇼츠|가사\s*\/?\s*해석|한글\s*자막|한국어\s*자막)/gi, ' ');
+      s = s.replace(/(?:歌ってみた|弾き語り|フルver\.?|full\s*ver\.?|short\s*ver\.?|live\s*ver\.?|acoustic\s*ver\.?|cover\s*ver\.?|커버곡|커버|노래방송|노래방|풀버전|쇼츠|직캠|다시보기|하이라이트|클립|가사\s*\/?\s*해석|한글\s*자막|한국어\s*자막)/gi, ' ');
       s = s.replace(/\s+/g, ' ').replace(/^[\-–—·:_|/｜~,\s]+|[\-–—·:_|/｜~,\s]+$/g, '').trim();
       return s;
     }
 
-    function isNoiseOrArtistSegment(seg, authorNames) {
-      const clean = stripYtNoiseText(seg);
-      if (!clean) return true;
+    function isKnownArtistName(clean, authorNames) {
       const key = normalizeKey(clean);
       const compact = normalizeCompactKey(clean);
-      if (!key) return true;
-      if (/^(?:cover|covered|mv|m\/v|pv|live|audio|official|ost|ver\.?|full|short|clip|teaser|remix|inst|mr|karaoke|lyrics?|sub|원곡|커버|커버곡|라이브|공식|오피셜|뮤비|가사|자막|해석|발음|번역|노래|노래방|클립|스텔라이브|stellive|이세계아이돌|isedol)$/i.test(clean)) {
-        return true;
-      }
+      if (!key) return false;
       for (const a of authorNames) {
         const ak = normalizeKey(a);
         const ac = normalizeCompactKey(a);
@@ -6850,12 +6932,48 @@
       return false;
     }
 
+    function isNoiseOrArtistSegment(seg, authorNames) {
+      const clean = stripYtNoiseText(seg);
+      if (!clean) return true;
+      if (/^(?:cover|covered|mv|m\/v|pv|live|audio|official|ost|ver\.?|full|short|clip|teaser|remix|inst|mr|karaoke|lyrics?|sub|원곡|커버|커버곡|라이브|공식|오피셜|뮤비|가사|자막|해석|발음|번역|노래|노래방|노래방송|방송|클립|직캠|다시보기|하이라이트)$/i.test(clean)) {
+        return true;
+      }
+      return isKnownArtistName(clean, authorNames);
+    }
+
+    function stripLeadingKnownArtist(seg, authorNames) {
+      let s = stripYtNoiseText(seg);
+      if (!s) return '';
+      // Strip "요아소비 용사" -> "용사", "유즈하 리코 열애중" -> "열애중"
+      const sortedAuthors = Array.from(authorNames).sort((a, b) => b.length - a.length);
+      for (const a of sortedAuthors) {
+        const aClean = stripYtNoiseText(a);
+        if (!aClean || aClean.length < 2) continue;
+        const sLow = normalizeKey(s);
+        const aLow = normalizeKey(aClean);
+        if (sLow.startsWith(aLow + ' ') && s.length > aClean.length + 1) {
+          const rest = stripYtNoiseText(s.slice(aClean.length));
+          if (rest && !isNoiseOrArtistSegment(rest, authorNames)) {
+            s = rest;
+            break;
+          }
+        }
+        if (sLow.endsWith(' ' + aLow) && s.length > aClean.length + 1) {
+          const rest = stripYtNoiseText(s.slice(0, s.length - aClean.length));
+          if (rest && !isNoiseOrArtistSegment(rest, authorNames)) {
+            s = rest;
+            break;
+          }
+        }
+      }
+      return s;
+    }
+
     function extractYouTubeTitleCandidates(rawTitle, authorName = '') {
       let s = String(rawTitle || '').normalize('NFC').trim();
       if (!s) return [];
 
-      // Collect known artist/channel names to strip uploader names accurately
-      const authorNames = new Set();
+      const authorNames = new Set(KNOWN_ORIG_ARTISTS);
       const addAuthor = (n) => {
         const c = String(n || '').normalize('NFC').trim();
         if (!c) return;
@@ -6875,10 +6993,10 @@
 
       // 1. Capture meaningful bracket contents (possible translations) and strip noisy brackets
       const bracketCandidates = [];
-      const noiseBracketRe = /(?:official|m\/?v|music\s*video|lyric|audio|live|cover|covered|ver\.?|short|full|pv|feat\.?|ft\.?|sub|ost|clip|teaser|remix|acoustic|inst|karaoke|mr|4k|hd|가사|자막|해석|발음|번역|커버|뮤비|오피셜|공식|라이브|노래방|풀버전|쇼츠|歌ってみた|公式|弾き語り|和訳|스텔라이브|stellive|이세계아이돌|isedol|by\s+)/i;
+      const noiseBracketRe = /(?:official|m\/?v|music\s*video|lyric|audio|live|cover|covered|ver\.?|short|full|pv|feat\.?|ft\.?|sub|ost|clip|teaser|remix|acoustic|inst|karaoke|mr|4k|hd|가사|자막|해석|발음|번역|커버|뮤비|오피셜|공식|라이브|노래방|노래방송|풀버전|쇼츠|직캠|다시보기|클립|歌ってみた|公式|弾き語り|和訳|스텔라이브|stellive|이세계아이돌|isedol|by\s+)/i;
 
       s = s.replace(/[\[\(【〔《]([^\]\)】〕》]{1,70})[\]\)】〕》]/g, (full, inner) => {
-        const t = stripYtNoiseText(inner);
+        const t = stripLeadingKnownArtist(inner, authorNames);
         if (!t) return ' ';
         if (noiseBracketRe.test(inner) || isNoiseOrArtistSegment(t, authorNames)) {
           return ' ';
@@ -6887,32 +7005,30 @@
         return ' ';
       });
 
-      // 2. Capture Japanese/Korean quoted titles 『...』 「...」 '...' "..."
+      // 2. Capture quoted titles 『...』 「...」 '...' "..."
       const quotedCandidates = [];
       s = s.replace(/[『「]([^』」]{1,70})[』」]/g, (full, inner) => {
-        const t = stripYtNoiseText(inner);
+        const t = stripLeadingKnownArtist(inner, authorNames);
         if (t && !isNoiseOrArtistSegment(t, authorNames)) quotedCandidates.push(t);
         return ' ' + inner + ' ';
       });
       s = s.replace(/['‘’"“”]([^'‘’"“”]{2,70})['‘’"“”]/g, (full, inner) => {
-        const t = stripYtNoiseText(inner);
+        const t = stripLeadingKnownArtist(inner, authorNames);
         if (t && !isNoiseOrArtistSegment(t, authorNames)) quotedCandidates.push(t);
         return ' ' + inner + ' ';
       });
 
-      // 3. Split remaining text on major separators
+      // 3. Split remaining text on major separators (handle "Artist - Title" smartly)
       const rawSegments = s
         .split(/\s*(?:\||｜|\/\/|\/|／|\s-\s|\s—\s|\s–\s|\s_\s)\s*/)
-        .map(seg => stripYtNoiseText(seg))
+        .map(seg => stripLeadingKnownArtist(seg, authorNames))
         .filter(seg => seg && !isNoiseOrArtistSegment(seg, authorNames));
 
-      // Combine raw candidates in priority order: quoted > main segments > bracket translations
       const pool = [];
       const pushUnique = (val) => {
-        const clean = stripYtNoiseText(val);
+        const clean = stripLeadingKnownArtist(val, authorNames);
         if (!clean || clean.length < 1 || clean.length > 80) return;
         if (isNoiseOrArtistSegment(clean, authorNames)) return;
-        // Also split "都落ち 낙향" or "晩餐歌 만찬가" (Foreign + space + Korean) cleanly
         const splitFxKo = clean.match(/^([\u3040-\u30ff\u4e00-\u9fff\u3400-\u4dbf][^\s가-힣]{0,40})\s+([가-힣][가-힣0-9\s,!?.·]{0,40})$/);
         const splitKoFx = clean.match(/^([가-힣][가-힣0-9\s,!?.·]{0,40})\s+([\u3040-\u30ff\u4e00-\u9fff\u3400-\u4dbf][^\s가-힣]{0,40})$/);
         if (splitFxKo) {
@@ -6935,29 +7051,37 @@
       rawSegments.forEach(pushUnique);
       bracketCandidates.forEach(pushUnique);
 
-      if (!pool.length) {
-        const fallback = stripYtNoiseText(rawTitle);
-        return fallback ? [{ label: '제목 추천', text: fallback }] : [];
+      // 4. Auto-expand bilingual counterparts (e.g. "용사" -> also suggest "勇者"!)
+      const snapshotPool = pool.slice();
+      for (const cand of snapshotPool) {
+        for (const alt of lookupBilingualCounterparts(cand)) {
+          pushUnique(alt);
+        }
       }
 
-      const hasKo = (str) => /[가-힣]/.test(str);
-      const hasJpOrHanja = (str) => /[\u3040-\u30ff\u4e00-\u9fff\u3400-\u4dbf]/.test(str);
-      const hasEn = (str) => /[A-Za-z]/.test(str);
+      if (!pool.length) {
+        const fallback = stripYtNoiseText(rawTitle);
+        if (!fallback) return [];
+        const lang = detectTitleLanguage(fallback);
+        return [{ ...lang, text: fallback }];
+      }
 
-      const pureKo = pool.filter(x => hasKo(x) && !hasJpOrHanja(x));
-      const pureForeign = pool.filter(x => (hasJpOrHanja(x) || hasEn(x)) && !hasKo(x));
+      // Group by detected language and pick best per language (up to 2: foreign + Korean)
+      const byLang = new Map();
+      for (const text of pool) {
+        const lang = detectTitleLanguage(text);
+        if (!byLang.has(lang.code)) {
+          byLang.set(lang.code, { ...lang, text });
+        }
+      }
 
       const results = [];
-      if (pureForeign.length && pureKo.length) {
-        // Prefer Japanese/Hanja over English when multiple foreign options exist
-        const bestForeign = pureForeign.find(hasJpOrHanja) || pureForeign[0];
-        const bestKo = pureKo[0];
-        results.push({ label: '외국어', text: bestForeign });
-        if (normalizeKey(bestKo) !== normalizeKey(bestForeign)) {
-          results.push({ label: '한국어', text: bestKo });
-        }
-      } else {
-        results.push({ label: '제목 추천', text: pool[0] });
+      if (byLang.has('ja')) results.push(byLang.get('ja'));
+      if (byLang.has('en') && results.length < 2) results.push(byLang.get('en'));
+      if (byLang.has('ko') && results.length < 2) results.push(byLang.get('ko'));
+      if (!results.length) {
+        const first = pool[0];
+        results.push({ ...detectTitleLanguage(first), text: first });
       }
       return results;
     }
@@ -6975,7 +7099,7 @@
       const titleInp = document.getElementById('inputTitle');
       const list = Array.isArray(candidates)
         ? candidates
-        : (candidates ? [{ label: '제목 추천', text: String(candidates) }] : []);
+        : (candidates ? [{ ...detectTitleLanguage(candidates), text: String(candidates) }] : []);
       if (!list.length || (titleInp && titleInp.value.trim())) {
         hideYtTitleSuggestion();
         return;
@@ -6984,10 +7108,40 @@
       const row = document.getElementById('ytTitleSuggestRow');
       if (!row) return;
       row.innerHTML = list.map(item => {
-        const icon = item.label === '한국어' ? '🇰🇷' : (item.label === '외국어' ? '🌐' : '💡');
-        return `<button type="button" class="title-suggest-chip" data-suggest-title="${escapeHtml(item.text)}">${icon} ${escapeHtml(item.label)}: ${escapeHtml(item.text)}</button>`;
+        const icon = item.icon || '💡';
+        const label = item.label || '제목 추천';
+        return `<button type="button" class="title-suggest-chip" data-suggest-title="${escapeHtml(item.text)}">${icon} ${escapeHtml(label)}: ${escapeHtml(item.text)}</button>`;
       }).join('');
       row.classList.add('show');
+    }
+
+    function fetchYouTubeOEmbedFast(ytId) {
+      const ytUrl = encodeURIComponent('https://www.youtube.com/watch?v=' + ytId);
+      const endpoints = [
+        `https://www.youtube.com/oembed?url=${ytUrl}&format=json`,
+        `https://noembed.com/embed?url=${ytUrl}`
+      ];
+      return new Promise((resolve) => {
+        let settled = false;
+        let failedCount = 0;
+        endpoints.forEach(ep => {
+          fetch(ep)
+            .then(r => (r.ok ? r.json() : Promise.reject()))
+            .then(data => {
+              if (!settled && data && data.title) {
+                settled = true;
+                resolve(data);
+              } else {
+                failedCount++;
+                if (failedCount >= endpoints.length && !settled) resolve(null);
+              }
+            })
+            .catch(() => {
+              failedCount++;
+              if (failedCount >= endpoints.length && !settled) resolve(null);
+            });
+        });
+      });
     }
 
     function scheduleYtTitleFetch() {
@@ -7006,11 +7160,8 @@
       const seq = ++ytTitleFetchSeq;
       ytTitleFetchTimer = setTimeout(async () => {
         try {
-          const res = await fetch(`https://noembed.com/embed?url=${encodeURIComponent('https://www.youtube.com/watch?v=' + ytId)}`);
-          if (!res.ok) return;
-          const data = await res.json();
-          if (seq !== ytTitleFetchSeq) return;
-          if (!data || !data.title) return;
+          const data = await fetchYouTubeOEmbedFast(ytId);
+          if (seq !== ytTitleFetchSeq || !data || !data.title) return;
           const candidates = extractYouTubeTitleCandidates(data.title, data.author_name || '');
           if (candidates.length) {
             ytTitleCache.set(ytId, candidates);
@@ -7019,7 +7170,7 @@
             }
           }
         } catch (_) {}
-      }, 320);
+      }, 60);
     }
 
     /* --- Scalable Simultaneous Playlist Picker inside Track Modal --- */
@@ -7195,6 +7346,21 @@
         return false;
       }
 
+      // Same artist + same title (different video/version) -> ask user before saving!
+      if (!p.editId) {
+        const sameSongDup = findSameArtistTitleDuplicate(p.title, p.artists, p.memo, '');
+        if (sameSongDup) {
+          if (isAuto) {
+            setModalAutoSaveUI(`⚠️ '${sameSongDup.title}' 이미 있음 — 저장하기를 눌러 확인`, 'pending');
+            return false;
+          }
+          const ok = confirm(
+            `이미 '${formatTrackArtists(sameSongDup)}' 보관함에 '${sameSongDup.title}' 곡이 있습니다.\n다른 버전(라이브/커버 등)으로 함께 추가할까요?`
+          );
+          if (!ok) return false;
+        }
+      }
+
       if (isAuto && p.sig === lastSavedTrackSig) {
         setModalAutoSaveUI('자동 저장됨 ✓', 'saved');
         return true;
@@ -7311,6 +7477,13 @@
         if (p.sig === lastSavedTrackSig) {
           setModalAutoSaveUI('자동 저장됨 ✓', 'saved');
           return;
+        }
+        if (!p.editId) {
+          const sameSongDup = findSameArtistTitleDuplicate(p.title, p.artists, p.memo, '');
+          if (sameSongDup) {
+            setModalAutoSaveUI(`⚠️ '${sameSongDup.title}' 이미 있음 — 저장하기를 눌러 확인`, 'pending');
+            return;
+          }
         }
         setModalAutoSaveUI('2.5초 후 자동 저장...', 'pending');
         trackAutoSaveTimer = setTimeout(() => {
