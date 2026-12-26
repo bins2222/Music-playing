@@ -2512,6 +2512,42 @@
     const defaultBackupData = {
           "tracks": [
                 {
+                      "id": "trk-1798298888587-r4zws",
+                      "sourceType": "youtube",
+                      "ytId": "q-QjjmJjU_8",
+                      "url": "https://www.youtube.com/watch?v=q-QjjmJjU_8",
+                      "title": "역광",
+                      "artist": "아이리 칸나",
+                      "artists": [
+                            "아이리 칸나"
+                      ],
+                      "tags": [
+                            "스텔라이브",
+                            "커버곡"
+                      ],
+                      "memo": "",
+                      "repeat": false,
+                      "favorite": false
+                },
+                {
+                      "id": "trk-1798298866047-ffvja",
+                      "sourceType": "youtube",
+                      "ytId": "of5l0st1kA8",
+                      "url": "https://www.youtube.com/watch?v=of5l0st1kA8",
+                      "title": "怪獣の花唄",
+                      "artist": "아이리 칸나",
+                      "artists": [
+                            "아이리 칸나"
+                      ],
+                      "tags": [
+                            "스텔라이브",
+                            "커버곡"
+                      ],
+                      "memo": "괴수의 꽃노래",
+                      "repeat": false,
+                      "favorite": false
+                },
+                {
                       "id": "trk-1798297463082-eat14",
                       "sourceType": "youtube",
                       "ytId": "vZ5jJp_Qnww",
@@ -4949,7 +4985,7 @@
                             "아카네 리제"
                       ],
                       "parentId": "ag-1797897062019-zoqr",
-                      "collapsed": false
+                      "collapsed": true
                 },
                 {
                       "id": "ag-1797980140060-74a0",
@@ -4961,7 +4997,7 @@
                             "하나코 나나"
                       ],
                       "parentId": "ag-1797897062019-zoqr",
-                      "collapsed": false
+                      "collapsed": true
                 },
                 {
                       "id": "ag-1797986040751-gq1p",
@@ -5023,7 +5059,7 @@
                 "holdLearned": true,
                 "qpHoldLearned": false,
                 "libShuffle": true,
-                "lastTrackId": "trk-1798295820600-z53sw",
+                "lastTrackId": "trk-1797985953747-w57bx",
                 "lastScope": "artist:토키노 메리"
           }
     };
@@ -8074,26 +8110,60 @@
 
     /* --- Smart YouTube Title Suggestion (Strict Primary Title + Verified Bilingual Only) & Embed Pre-Check --- */
     const KNOWN_ORIG_ARTISTS = [
-      'yoasobi', '요아소비', '美波', '미나미', 'minami', '米津玄師', '요네즈 켄시', 'kenshi yonezu',
-      'ado', '아도', 'back number', '백넘버', 'official髭男dism', '히게단', 'higedan',
+      // Stellive 1~4th gen (Korean, Romanized, Japanese, Nicknames)
+      '스텔라이브', 'stellive', '강지', 'gangzi',
+      '아이리 칸나', '아이리', '칸나', 'airi kanna', 'airi', 'kanna', 'アイリ・カンナ', 'カンナ',
+      '아야츠노 유니', '아야츠노', '유니', 'ayatsuno yuni', 'ayatsuno', 'yuni', 'アヤツノ・ユニ', 'ユニ',
+      '사키하네 후야', '사키하네', '후야', 'sakihane huya', 'sakihane fuya', 'sakihane', 'huya', 'fuya',
+      '네네코 마시로', '네네코', '마시로', 'neneko mashiro', 'neneko', 'mashiro',
+      '시라유키 히나', '시라유키', '히나', 'shirayuki hina', 'shirayuki', 'hina',
+      '아라하시 타비', '아라하시', '타비', 'arahashi tabi', 'arahashi', 'tabi',
+      '아카네 리제', '아카네', '리제', 'akane lize', 'akane rize', 'akane', 'lize', 'rize',
+      '아오쿠모 린', '아오쿠모', '린', 'aokumo rin', 'aokumo', 'rin',
+      '유즈하 리코', '유즈하', '리코', 'yuzuha riko', 'yuzuha', 'riko',
+      '텐코 시부키', '텐코', '시부키', 'tenko shibuki', 'tenko', 'shibuki',
+      '하나코 나나', '하나코', '나나', 'hanako nana', 'hanako', 'nana',
+      '시즈키 토아', '시즈키', '토아', 'shizuki toa', 'shizuki', 'toa',
+      '코가네 랑', '코가네', '랑', 'kogane rang', 'kogane', 'rang',
+      '토키노 메리', '토키노', '메리', 'tokino meri', 'tokino', 'meri',
+      '하나요 히요리', '하나요', '히요리', 'hanayo hiyori', 'hanayo', 'hiyori',
+      'hebi', '헤비', '시리안 레인', 'sirian rain', 'sirian',
+      // ISEDOL
+      '이세계아이돌', '이세돌', 'isedol', '아이네', 'ine', '징버거', 'jingburger',
+      '릴파', 'lilpa', '주르르', 'jururu', '고세구', 'gosegu', '비챤', 'viichan',
+      // J-POP / Anime / Vocaloid
+      '우타', 'uta', 'ウタ', 'ado', '아도', 'yoasobi', '요아소비', 'ayase', 'ikura',
+      '美波', '미나미', 'minami', '米津玄師', '요네즈 켄시', 'kenshi yonezu', 'kenshi',
+      'back number', '백넘버', 'official髭男dism', '히게단', 'higedan',
       'vaundy', '바운디', 'mrs. green apple', '미세스 그린 애플', '優里', '유우리', 'yuuri',
       'あいみょん', '아이묭', 'aimyon', 'ヨルシカ', '요루시카', 'yorushika',
       'ずっと真夜中でいいのに', '즛토마요', 'zutomayo', 'lisa', '리사', 'aimer', '에메',
-      '宇多田ヒカル', '우타다 히카루', '藤井風', '후지이 카제', 'king gnu', '킹누',
-      'natori', '나토리', 'tuki.', 'tuki', '츠키', 'orangestar', 'deco*27', 'kanaria', 'ayase',
-      'eve', '이브', 'radwimps', '래드윔프스', 'one ok rock', '원오크락', 'spyair', '스파이에어',
-      'bump of chicken', 'kenshi', '유이카', 'yuika', '『ユイカ』', 'ユイカ',
-      '중심', '나카시마 미카', 'mika nakashima', 'milet', '미레이', 'reol', '레올', 'mafumafu', '마후마후',
-      '태연', 'taeyeon', '로제', 'rosé', 'rose', '청하', 'chungha', '머라이어 캐리', 'mariah carey',
-      '벤', 'ben', '거미', '다비치', '나얼', 'akmu', '악뮤', '악동뮤지션', '윤하', '아이유', 'iu',
+      '宇多田ヒカル', '우타다 히카루', '藤井風', '후지이 카제', 'fujii kaze', 'king gnu', '킹누',
+      'natori', '나토리', 'なとり', 'tuki.', 'tuki', '츠키', 'imase', '이마세', 'creepy nuts',
+      'orangestar', 'deco*27', 'kanaria', 'eve', '이브', 'radwimps', '래드윔프스',
+      'one ok rock', '원오크락', 'spyair', '스파이에어', 'bump of chicken',
+      '유이카', 'yuika', '『ユイカ』', 'ユイカ', '나카시마 미카', 'mika nakashima',
+      'milet', '미레이', 'reol', '레올', 'mafumafu', '마후마후', 'soraru', '소라루',
+      '호시마치 스이세이', 'hoshimachi suisei', 'suisei', 'kotoha', 'honeyworks', '허니웍스',
+      '결속밴드', '結束バンド', 'kessoku band', 'sekai no owari', '세카이노 오와리',
+      '키타니 타츠야', 'tatsuya kitani', 'キタニタツヤ', '츠유', 'tuyu', 'ツユ',
+      '시이나 링고', 'sheena ringo', '스다 마사키', 'masaki suda', '호시노 겐', 'gen hoshino',
+      '하츠네 미쿠', 'hatsune miku', 'vocaloid', '보컬로이드', '버튜버', 'vtuber',
+      // K-POP / Pop
+      '리센느', 'rescene', '태연', 'taeyeon', '로제', 'rosé', 'rose', '청하', 'chungha',
+      '머라이어 캐리', 'mariah carey', '벤', 'ben', '거미', '다비치', '나얼',
+      'akmu', '악뮤', '악동뮤지션', '윤하', 'younha', '아이유', 'iu',
       '임재현', '박효신', '성시경', '폴킴', '볼빨간사춘기', '데이식스', 'day6',
       '뉴진스', 'newjeans', '에스파', 'aespa', '아이브', 'ive', '르세라핌', 'le sserafim',
-      '블랙핑크', 'blackpink', '트와이스', 'twice', '방탄소년단', 'bts', '세븐틴', 'seventeen',
-      '스텔라이브', 'stellive', '이세계아이돌', 'isedol', '버튜버', 'vtuber',
-      'rin', 'riko', 'lize', 'hina', 'kanna', 'nana', 'shibuki', 'tabi', 'yuni', 'mashiro', 'huya', 'toa', 'meri', 'hiyori', 'rang'
+      '블랙핑크', 'blackpink', '트와이스', 'twice', '방탄소년단', 'bts', '세븐틴', 'seventeen'
     ];
 
     const SONG_BILINGUAL_PAIRS = [
+      // One Piece Film Red / Ado
+      ['逆光', '역광'], ['新時代', '신시대'], ['私は最強', '나는 최강'], ['ウタカタララバイ', '물거품 자장가'],
+      ['風のゆくえ', '바람의 행방'], ['世界のつづき', '세계의 계속'], ['Tot Musica', '토트 무지카'],
+      ['うっせぇわ', '시끄러워'], ['踊', '오도'], ['唱', '쇼'], ['阿修羅ちゃん', '아수라짱'], ['ギラギラ', '기라기라'],
+      // Core J-POP & VTuber Covers
       ['勇者', '용사'], ['夜に駆ける', '밤을 달리다'], ['アイドル', '아이돌'], ['群青', '군청'], ['怪物', '괴물'],
       ['晩餐歌', '만찬가'], ['カワキヲアメク', '목마름을 외치다'], ['かくれんぼ', '숨바꼭질'], ['ヒロイン', '히로인'],
       ['灰色と青', '잿빛과 푸름'], ['都落ち', '낙향'], ['炎', '불꽃'], ['紅蓮華', '홍련화'], ['第六感', '제육감'],
@@ -8103,23 +8173,38 @@
       ['アスノヨゾラ哨戒班', '내일의 밤하늘 초계반'], ['サクラキミワタシ', '벚꽃, 너, 그리고 나'],
       ['ヘイセイレトロ', '헤이세이 레트로'], ['フィナーレ', '피날레'], ['うたたね', '선잠'],
       ['ライラック', '라일락'], ['ハッピーエンド', '해피엔드'], ['ロストワンの号哭', '로스트원의 호곡'],
-      ['Lemon', '레몬'], ['KICK BACK', '킥백'], ['新時代', '신시대'], ['マリーゴールド', '마리골드'],
+      ['怪獣の花唄', '괴수의 꽃노래'], ['また明日', '내일 또 보자'], ['またねがあれば', '또 만나자가 있다면'],
+      ['Lemon', '레몬'], ['KICK BACK', '킥백'], ['マリーゴールド', '마리골드'],
       ['Pretender', '프리텐더'], ['ドライフラワー', '드라이 플라워'], ['インフェルノ', '인페르노'],
       ['青い珊瑚礁', '푸른 산호초'], ['Overdose', '오버도즈'], ['NIGHT DANCER', '나이트 댄서'],
       ['一輪花', '일륜화'], ['地獄恋文', '지옥연문'], ['孤独の鯨', '고독한 고래'], ['星街駅で', '별무리 역에서'],
       ['純恋愛のインゴット', '순연애의 잉곳'], ['月面着陸計画', '월면착륙계획'], ['愛するように', '사랑하듯이'],
       ['クリスマスソング', '크리스마스 송'], ['366日', '366일'], ['水平線', '수평선'], ['高嶺の花子さん', '타카네노 하나코상'],
       ['春を告げる', '봄을 고하다'], ['ただ君に晴れ', '그저 네게 맑아라'], ['花に亡霊', '꽃에 망령'],
-      ['秒針を噛む', '초침을 깨물다'], ['お勉強しといてよ', '공부해 둬'], ['踊り子', '무희'], ['怪獣の花唄', '괴수의 꽃노래'],
+      ['秒針を噛む', '초침을 깨물다'], ['お勉強しといてよ', '공부해 둬'], ['踊り子', '무희'],
       ['点描の唄', '점묘의 노래'], ['打上花火', '쏘아올린 불꽃'], ['なんでもないや', '아무것도 아니야'],
       ['前前前世', '전전전세'], ['スパークル', '스파클'], ['すずめ', '스즈메'], ['小さな恋のうた', '작은 사랑의 노래'],
       ['シャルル', '샤를'], ['フォニイ', '포니'], ['ヴァンパイア', '뱀파이어'], ['神っぽいな', '신 같네'],
       ['千本桜', '천본앵'], ['深海少女', '심해소녀'], ['地球最後の告白を', '지구 최후의 고백을'],
       ['命に嫌われている', '생명에게 미움받고 있어'], ['心做し', '마음짓기'], ['からくりピエロ', '꼭두각시 피에로'],
+      ['残響散歌', '잔향산가'], ['白日', '백일'], ['一途', '일도'], ['逆夢', '역몽'],
+      ['廻廻奇譚', '회회기담'], ['青のすみか', '푸름이 사는 곳'], ['ミックスナッツ', '믹스넛'],
+      ['ダンスホール', '댄스홀'], ['ケセラセラ', '케세라세라'], ['青と夏', '푸름과 여름'], ['僕のこと', '나에 대해'],
+      ['酔いどれ知らず', '취한 줄을 모르고'], ['グッバイ宣言', '굿바이 선언'], ['ベノム', '베놈'],
+      ['ロキ', '로키'], ['乙女解剖', '소녀해부'], ['天ノ弱', '천성의 약함'], ['六兆年と一夜物語', '육조년과 하룻밤 이야기'],
+      ['君の知らない物語', '네가 모르는 이야기'], ['残酷な天使のテーゼ', '잔혹한 천사의 테제'],
+      ['アイネクライネ', '아이네 클라이네'], ['ピースサイン', '피스 사인'], ['感電', '감전'],
+      ['さよーならまたいつか！', '안녕 또 언젠가'], ['カタオモイ', '짝사랑'], ['蝶々結び', '나비매듭'],
+      ['たばこ', '담배'], ['ハルジオン', '개망초'], ['たぶん', '아마도'], ['祝福', '축복'],
+      ['晴る', '맑음'], ['春泥棒', '봄도둑'], ['だから僕は音楽を辞めた', '그래서 나는 음악을 그만두었다'],
+      ['死ぬのがいいわ', '죽는 게 나아'], ['満ちてゆく', '채워져 가'], ['可愛くてごめん', '귀여워서 미안해'],
+      ['ファンサ', '팬서비스'], ['世界は恋に落ちている', '세계는 사랑에 빠져있어'],
       ['Love Expiration Date', '사랑의 유통기한'], ['Inferno Love Letter', '지옥연문'],
       ['The Lonely Whale', '고독한 고래'], ['At Hoshimachi Station', '별무리 역에서'],
       ['Pure Love Ingot', '순연애의 잉곳'], ['Moon Landing Plan', '월면착륙계획'], ['Seesaw', '시소']
     ];
+
+    const YT_MEDIA_CONTEXT_RE = /(?:원피스\s*필름\s*레드|one\s*piece\s*film\s*red|필름\s*레드|film\s*red|원피스|one\s*piece|귀멸의\s*칼날|주술회전|체인소맨|최애의\s*아이|봇치\s*더\s*록|장송의\s*프리렌|너의\s*이름은|스즈메의\s*문단속|날씨의\s*아이|진격의\s*거인|나루토|블리치|은혼|하이큐|도쿄구울|스파이\s*패밀리|에반게리온|슬램덩크|약속의\s*네버랜드|나의\s*히어로\s*아카데미아|단다단|원신|블루\s*아카이브|아케인|arcane|o\.?s\.?t|주제가|삽입곡|오프닝|엔딩|극장판|애니메이션|애니|테마곡|theme\s*song|opening|ending|\bop\d*\b|\bed\d*\b)/gi;
 
     function detectTitleLanguage(text) {
       const s = String(text || '');
@@ -8140,7 +8225,7 @@
         if (!found.some(x => normalizeCompactKey(x) === normalizeCompactKey(c))) found.push(c);
       };
 
-      // 1. Built-in J-pop / Cover song dictionary
+      // 1. Built-in verified J-pop / Anime / Cover song dictionary
       for (const [a, b] of SONG_BILINGUAL_PAIRS) {
         if (normalizeCompactKey(a) === k) pushIfNew(b);
         else if (normalizeCompactKey(b) === k) pushIfNew(a);
@@ -8160,44 +8245,36 @@
       const rawCompact = normalizeCompactKey(rawTitle);
       if (!rawNorm) return null;
 
-      // Collect all verified song names (dictionary + user's own tracks)
-      const knownList = [];
-      const seen = new Set();
-      const addKnown = (name) => {
-        const clean = String(name || '').normalize('NFC').trim();
-        if (!clean || clean.length < 2) return;
-        const ck = normalizeCompactKey(clean);
-        if (!ck || seen.has(ck)) return;
-        seen.add(ck);
-        knownList.push({ text: clean, norm: normalizeKey(clean), compact: ck, lang: detectTitleLanguage(clean).code });
-      };
-
-      for (const [a, b] of SONG_BILINGUAL_PAIRS) {
-        addKnown(a);
-        addKnown(b);
-      }
-      for (const t of (state.tracks || [])) {
-        if (t && t.title) addKnown(t.title);
-        if (t && t.memo) addKnown(t.memo);
-      }
-
-      // Match longest/most-specific known song titles present in rawTitle
+      // Only match against verified bilingual dictionary (prevents false positives on generic words like "With", "PLAY", etc.)
       const matches = [];
-      for (const item of knownList) {
-        if (item.lang === 'en') {
-          // For English titles, require word boundaries so "PLAY" doesn't match "DISPLAY"
-          const escaped = item.norm.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-          const re = new RegExp(`(?:^|[^a-z0-9])${escaped}(?:$|[^a-z0-9])`, 'i');
-          if (re.test(rawNorm)) matches.push(item);
-        } else {
-          if (rawNorm.includes(item.norm) || (item.compact.length >= 3 && rawCompact.includes(item.compact))) {
-            matches.push(item);
+      const seen = new Set();
+      for (const [a, b] of SONG_BILINGUAL_PAIRS) {
+        for (const rawName of [a, b]) {
+          const clean = String(rawName || '').normalize('NFC').trim();
+          if (!clean || clean.length < 2) continue;
+          const ck = normalizeCompactKey(clean);
+          if (!ck || seen.has(ck)) continue;
+          seen.add(ck);
+
+          const lang = detectTitleLanguage(clean).code;
+          const norm = normalizeKey(clean);
+          let hit = false;
+          if (lang === 'en') {
+            const escaped = norm.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            const re = new RegExp(`(?:^|[^a-z0-9])${escaped}(?:$|[^a-z0-9])`, 'i');
+            if (re.test(rawNorm)) hit = true;
+          } else if (lang === 'ko' && ck.length <= 2) {
+            const escaped = norm.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            const re = new RegExp(`(?:^|[^가-힣])${escaped}(?:$|[^가-힣])`);
+            if (re.test(rawNorm)) hit = true;
+          } else {
+            if (rawNorm.includes(norm) || (ck.length >= 3 && rawCompact.includes(ck))) hit = true;
           }
+          if (hit) matches.push({ text: clean, lang });
         }
       }
       if (!matches.length) return null;
 
-      // Prefer Japanese/English original title over Korean translation, and longer matches over shorter ones
       matches.sort((a, b) => {
         const langScore = (c) => (c === 'ja' ? 3 : c === 'en' ? 2 : 1);
         if (b.text.length !== a.text.length && Math.abs(b.text.length - a.text.length) >= 2) {
@@ -8211,12 +8288,12 @@
     function stripYtNoiseText(str) {
       let s = String(str || '').normalize('NFC').trim();
       if (!s) return '';
-      s = s.replace(/[🎵🎶✨🔥★☆♪♫🎧🎤▶▷●○◆◇■□※‼⁉️❤️💙💜🖤🤍💗💓💞💕💖💘❣️]+/g, ' ');
+      s = s.replace(/[🎵🎶✨🔥★☆♪♫🎧🎤▶▷●○◆◇■□※‼⁉️❤️💙💜🖤🤍💗💓💞💕💖💘❣️!！]+/g, ' ');
       s = s.replace(/#[^\s#]+/g, ' ');
       // Remove dates like 2024.12.25, 241225, 2024/12/25
       s = s.replace(/\b(?:20\d{2}[./\-]\d{1,2}[./\-]\d{1,2}|\d{6})\b/g, ' ');
       s = s.replace(/\b(?:official\s*music\s*video|official\s*video|official\s*audio|official\s*lyric\s*video|official\s*mv|music\s*video|lyric\s*video|m\/v|mv)\b/gi, ' ');
-      s = s.replace(/\b(?:covered|cover|sung|vocal)\s*by\b.*$/gi, ' ');
+      s = s.replace(/\b(?:covered|cover|sung|vocal)\s*by\b[^|/｜()\[\]【】]*/gi, ' ');
       s = s.replace(/\b(?:feat\.?|ft\.?|prod\.?)\s+[^|/｜()\[\]【】]+/gi, ' ');
       s = s.replace(/(?:歌ってみた|弾き語り|生放送|切り抜き|フルver\.?|full\s*ver\.?|short\s*ver\.?|live\s*ver\.?|acoustic\s*ver\.?|cover\s*ver\.?|ver\.|버전|커버곡|커버|노래방송|노래방|풀버전|쇼츠|직캠|다시보기|하이라이트|클립|가사\s*\/?\s*해석|한글\s*자막|한국어\s*자막|원곡|신청곡|노래클립|노래모음|어쿠스틱|메들리)/gi, ' ');
       s = s.replace(/\s+/g, ' ').replace(/^[\-–—·:_|/｜~,\s]+|[\-–—·:_|/｜~,\s]+$/g, '').trim();
@@ -8247,8 +8324,7 @@
     function isCommentaryPhrase(text) {
       const s = String(text || '').trim();
       if (!s) return true;
-      // Reject Korean commentary / streaming chatter sentences
-      if (/(?:불러봤|불러보|부른|부르는|불렀|커버해|노래방|노래방송|생방송|다시보기|하이라이트|클립|직캠|신청곡|기념|특집|생일|데뷔|치지직|트위치|아프리카|편집본|모음|고음질|음원|반주|가사|해석|번역|자막|발음)/.test(s)) {
+      if (/(?:불러봤|불러보|불러본|부른|부르는|불렀|커버해|노래방|노래방송|생방송|다시보기|하이라이트|클립|직캠|신청곡|기념|특집|생일|데뷔|치지직|트위치|아프리카|편집본|모음|고음질|음원|반주|가사|해석|번역|자막|발음)/.test(s)) {
         return true;
       }
       if (/(?:습니다|했어요|봤어요|해요|합니다|네요|군요|거든요)$/.test(s)) {
@@ -8265,6 +8341,11 @@
       }
       if (isKnownArtistName(clean, authorNames)) return true;
       if (isCommentaryPhrase(clean)) return true;
+      if (YT_MEDIA_CONTEXT_RE.test(clean)) {
+        YT_MEDIA_CONTEXT_RE.lastIndex = 0;
+        if (!stripYtNoiseText(clean.replace(YT_MEDIA_CONTEXT_RE, ' '))) return true;
+      }
+      YT_MEDIA_CONTEXT_RE.lastIndex = 0;
 
       const words = clean.split(/[\s,·&×x+]+/).filter(Boolean);
       if (words.length > 0 && words.every(w => isKnownArtistName(w, authorNames) || /^(?:cover|covered|live|ver\.?|full|short|ost|mv|커버|커버곡|라이브|버전|노래|클립|직캠|부른|원곡|[0-9]+기)$/i.test(w))) {
@@ -8274,18 +8355,20 @@
     }
 
     function stripLeadingKnownArtist(seg, authorNames) {
-      let s = stripYtNoiseText(seg);
+      let s = stripYtNoiseText(String(seg || '').replace(YT_MEDIA_CONTEXT_RE, ' '));
       if (!s) return '';
       const sortedAuthors = Array.from(authorNames).sort((a, b) => b.length - a.length);
-      for (let pass = 0; pass < 2; pass++) {
+      for (let pass = 0; pass < 3; pass++) {
         let changed = false;
         for (const a of sortedAuthors) {
           const aClean = stripYtNoiseText(a);
           if (!aClean || aClean.length < 1) continue;
           const sLow = normalizeKey(s);
           const aLow = normalizeKey(aClean);
-          if (sLow.startsWith(aLow + ' ') && s.length > aClean.length + 1) {
-            const rest = stripYtNoiseText(s.slice(aClean.length));
+          const escaped = aLow.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+          const mLead = sLow.match(new RegExp(`^${escaped}(?:가|이|의|은|는|님)?\\s+(.+)$`));
+          if (mLead) {
+            const rest = stripYtNoiseText(s.slice(s.length - mLead[1].length));
             if (rest && !isNoiseOrArtistSegment(rest, authorNames)) {
               s = rest;
               changed = true;
@@ -8306,20 +8389,22 @@
       return s;
     }
 
-    function buildStrictTitleResult(primaryText) {
+    function buildStrictTitleResult(primaryText, inlinePairMap = null) {
       const cleanPrimary = String(primaryText || '').trim();
       if (!cleanPrimary) return [];
       const primaryLang = detectTitleLanguage(cleanPrimary);
-      const counterparts = lookupBilingualCounterparts(cleanPrimary);
+      let counterparts = lookupBilingualCounterparts(cleanPrimary);
+      if (!counterparts.length && inlinePairMap) {
+        const inlineAlt = inlinePairMap.get(normalizeCompactKey(cleanPrimary));
+        if (inlineAlt) counterparts = [inlineAlt];
+      }
 
       const results = [{ ...primaryLang, text: cleanPrimary }];
       if (counterparts.length) {
-        // Pick ONLY verified counterpart in a DIFFERENT language
         const alt = counterparts.find(c => detectTitleLanguage(c).code !== primaryLang.code);
         if (alt) {
           const altLang = detectTitleLanguage(alt);
           if (primaryLang.code === 'ko' && (altLang.code === 'ja' || altLang.code === 'en')) {
-            // Put Japanese/English first so clicking it auto-fills Korean memo
             results.unshift({ ...altLang, text: alt });
           } else {
             results.push({ ...altLang, text: alt });
@@ -8333,7 +8418,7 @@
       let s = String(rawTitle || '').normalize('NFC').trim();
       if (!s) return [];
 
-      // 0. Fast-path: If rawTitle directly contains a known song title (built-in dict or user's library), use it immediately!
+      // 0. Fast-path: Verified J-POP / Anime / Cover song dictionary with strict word boundaries
       const directKnown = findDirectKnownSongInRawTitle(s);
       if (directKnown) {
         return buildStrictTitleResult(directKnown);
@@ -8365,19 +8450,53 @@
       for (const [name] of getAllArtists()) addAuthor(name, true);
       for (const ag of (state.artistGroups || [])) addAuthor(ag.name, false);
 
-      // 1. Remove noisy/credit brackets; keep only clean non-noise bracket candidates as low-priority fallback
-      const bracketCandidates = [];
-      const noiseBracketRe = /(?:official|m\/?v|music\s*video|lyric|audio|live|cover|covered|ver\.?|short|full|pv|feat\.?|ft\.?|sub|ost|clip|teaser|remix|acoustic|inst|karaoke|mr|4k|hd|가사|자막|해석|발음|번역|커버|뮤비|오피셜|공식|라이브|노래방|노래방송|풀버전|쇼츠|직캠|다시보기|하이라이트|클립|원곡|신청곡|歌ってみた|公式|弾き語り|和訳|스텔라이브|stellive|이세계아이돌|isedol|by\s+|[0-9]+기)/i;
+      // 1. Capture inline bilingual pairs like "逆光 (역광)" or "역광 (逆光 / Backlight)" BEFORE stripping brackets
+      const inlinePairMap = new Map();
+      const recordInlinePair = (a, b) => {
+        const la = detectTitleLanguage(a).code;
+        const lb = detectTitleLanguage(b).code;
+        if (la === lb || la === 'other' || lb === 'other') return;
+        if (a.length > 26 || b.length > 26) return;
+        const ka = normalizeCompactKey(a);
+        const kb = normalizeCompactKey(b);
+        if (!ka || !kb || ka === kb) return;
+        if (!inlinePairMap.has(ka)) inlinePairMap.set(ka, b);
+        if (!inlinePairMap.has(kb)) inlinePairMap.set(kb, a);
+      };
 
-      s = s.replace(/[\[\(【〔《]([^\]\)】〕》]{1,70})[\]\)】〕》]/g, (full, inner) => {
-        if (noiseBracketRe.test(inner)) return ' ';
-        const t = stripLeadingKnownArtist(inner, authorNames);
-        if (!t || isNoiseOrArtistSegment(t, authorNames)) return ' ';
-        bracketCandidates.push(t);
+      const inlinePairRe = /([^\[\(\]【】|/｜\-–—]{1,30})\s*[\(（]([^\)）]{1,45})[\)）]/g;
+      let pm;
+      while ((pm = inlinePairRe.exec(s)) !== null) {
+        const left = stripLeadingKnownArtist(pm[1], authorNames);
+        if (!left || isNoiseOrArtistSegment(left, authorNames)) continue;
+        const subs = pm[2].split(/\s*(?:\/|／|·|,)\s*/);
+        for (const sub of subs) {
+          const right = stripLeadingKnownArtist(sub, authorNames);
+          if (right && !isNoiseOrArtistSegment(right, authorNames)) {
+            recordInlinePair(left, right);
+          }
+        }
+      }
+
+      // 2. Remove noisy/credit/media brackets; split clean bracket contents on '/'
+      const bracketCandidates = [];
+      const noiseBracketRe = /(?:official|m\/?v|music\s*video|lyric|audio|live|cover|covered|ver\.?|short|full|pv|feat\.?|ft\.?|sub|ost|clip|teaser|remix|acoustic|inst|karaoke|mr|4k|hd|original\s*[:：]|가사|자막|해석|발음|번역|커버|뮤비|오피셜|공식|라이브|노래방|노래방송|풀버전|쇼츠|직캠|다시보기|하이라이트|클립|원곡|신청곡|歌ってみた|公式|弾き語り|和訳|스텔라이브|stellive|이세계아이돌|isedol|by\s+|[0-9]+기)/i;
+
+      s = s.replace(/[\[\(（【〔《]([^\]\)）】〕》]{1,70})[\]\)）】〕》]/g, (full, inner) => {
+        if (noiseBracketRe.test(inner) || YT_MEDIA_CONTEXT_RE.test(inner)) {
+          YT_MEDIA_CONTEXT_RE.lastIndex = 0;
+          return ' ';
+        }
+        YT_MEDIA_CONTEXT_RE.lastIndex = 0;
+        const subs = inner.split(/\s*(?:\/|／)\s*/);
+        for (const sub of subs) {
+          const t = stripLeadingKnownArtist(sub, authorNames);
+          if (t && !isNoiseOrArtistSegment(t, authorNames)) bracketCandidates.push(t);
+        }
         return ' ';
       });
 
-      // 2. Capture quoted titles 『...』 「...」 '...' "..."
+      // 3. Capture quoted titles 『...』 「...」 '...' "..."
       const quotedCandidates = [];
       s = s.replace(/[『「]([^』」]{1,70})[』」]/g, (full, inner) => {
         const t = stripLeadingKnownArtist(inner, authorNames);
@@ -8390,7 +8509,7 @@
         return ' ' + inner + ' ';
       });
 
-      // 3. Split remaining text on major separators
+      // 4. Split remaining text on major separators
       const rawSegments = s
         .split(/\s*(?:\||｜|\/\/|\/|／|\s-\s|\s—\s|\s–\s|\s_\s)\s*/)
         .filter(rawSeg => {
@@ -8404,20 +8523,26 @@
         .map(seg => stripLeadingKnownArtist(seg, authorNames))
         .filter(seg => seg && !isNoiseOrArtistSegment(seg, authorNames));
 
-      // 4. Score candidates and pick ONLY the single best primary song title
+      // If exactly 2 clean segments remain in different languages (e.g. "逆光 / 역광"), treat as bilingual pair
+      if (rawSegments.length === 2) {
+        recordInlinePair(rawSegments[0], rawSegments[1]);
+      }
+
+      // 5. Score candidates and pick ONLY the single best primary song title
       const scored = [];
       const addCandidate = (val, baseScore) => {
         const clean = stripLeadingKnownArtist(val, authorNames);
-        if (!clean || clean.length < 1 || clean.length > 70) return;
+        if (!clean || clean.length < 1 || clean.length > 65) return;
         if (isNoiseOrArtistSegment(clean, authorNames)) return;
         const lang = detectTitleLanguage(clean).code;
         let sc = baseScore;
-        if (lang === 'ja') sc += 14;
-        else if (lang === 'en') sc += 10;
+        if (lang === 'ja') sc += 8;
+        else if (lang === 'en') sc += 5;
         else if (lang === 'ko') sc += 4;
-        if (clean.length <= 24) sc += 6;
-        else if (clean.length > 40) sc -= 12;
-        if (lookupBilingualCounterparts(clean).length) sc += 30;
+        if (clean.length >= 2 && clean.length <= 24) sc += 6;
+        else if (clean.length > 38) sc -= 14;
+        if (clean.split(/\s+/).length > 6) sc -= 12;
+        if (lookupBilingualCounterparts(clean).length || inlinePairMap.has(normalizeCompactKey(clean))) sc += 25;
         const k = normalizeKey(clean);
         const existing = scored.find(x => normalizeKey(x.text) === k);
         if (existing) {
@@ -8427,17 +8552,15 @@
         }
       };
 
-      quotedCandidates.forEach(c => addCandidate(c, 50));
+      quotedCandidates.forEach(c => addCandidate(c, 45));
       rawSegments.forEach((c, idx) => addCandidate(c, idx === 0 ? 32 : 28));
-      bracketCandidates.forEach(c => addCandidate(c, 10));
+      bracketCandidates.forEach(c => addCandidate(c, 16));
 
-      if (!scored.length) {
-        const fallback = stripYtNoiseText(rawTitle);
-        return fallback ? buildStrictTitleResult(fallback) : [];
-      }
+      // If nothing clean passed filters, stay silent rather than showing garbage
+      if (!scored.length) return [];
 
       scored.sort((a, b) => b.score - a.score);
-      return buildStrictTitleResult(scored[0].text);
+      return buildStrictTitleResult(scored[0].text, inlinePairMap);
     }
 
     function hideYtTitleSuggestion() {
