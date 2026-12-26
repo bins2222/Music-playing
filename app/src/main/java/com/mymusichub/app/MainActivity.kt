@@ -16,6 +16,9 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
+import org.json.JSONObject
+import java.net.HttpURLConnection
+import java.net.URL
 import android.view.View
 import android.view.ViewGroup
 import android.webkit.JavascriptInterface
@@ -139,6 +142,87 @@ class MainActivity : AppCompatActivity() {
                         Toast.LENGTH_LONG
                     ).show()
                 }
+            }
+        }
+
+        @JavascriptInterface
+        fun checkYoutubePlayable(ytId: String, reqSeq: Int) {
+            val cleanId = ytId.trim()
+            if (cleanId.length != 11) {
+                dispatchYtCheckResult(reqSeq, cleanId, "unknown", "")
+                return
+            }
+            Thread {
+                try {
+                    // 1. Fast oEmbed check (401/403 = uploader disabled embed, 404 = deleted/private)
+                    val oembedUrl = URL("https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=$cleanId&format=json")
+                    val oConn = (oembedUrl.openConnection() as HttpURLConnection).apply {
+                        connectTimeout = 3500
+                        readTimeout = 3500
+                        requestMethod = "GET"
+                        setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36")
+                    }
+                    val oCode = try { oConn.responseCode } finally { oConn.disconnect() }
+                    if (oCode == 401 || oCode == 403) {
+                        dispatchYtCheckResult(reqSeq, cleanId, "blocked", "업로더가 외부 재생을 차단함")
+                        return@Thread
+                    }
+                    if (oCode == 404) {
+                        dispatchYtCheckResult(reqSeq, cleanId, "blocked", "삭제되었거나 비공개 영상")
+                        return@Thread
+                    }
+
+                    // 2. Real embed page check with app's Referer (catches Content ID / copyright embed blocks)
+                    val embedUrl = URL("https://www.youtube.com/embed/$cleanId?enablejsapi=1&origin=https://appassets.androidplatform.net")
+                    val eConn = (embedUrl.openConnection() as HttpURLConnection).apply {
+                        connectTimeout = 4000
+                        readTimeout = 4000
+                        requestMethod = "GET"
+                        setRequestProperty("Referer", "https://appassets.androidplatform.net/")
+                        setRequestProperty("Accept-Language", "ko-KR,ko;q=0.9,en;q=0.8")
+                        setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36")
+                    }
+                    val body = try {
+                        val stream = if (eConn.responseCode in 200..299) eConn.inputStream else eConn.errorStream
+                        stream?.bufferedReader()?.use { it.readText() } ?: ""
+                    } finally {
+                        eConn.disconnect()
+                    }
+
+                    val blockedByEmbed = body.contains("\"status\":\"UNPLAYABLE\"") ||
+                        body.contains("\"status\":\"ERROR\"") ||
+                        body.contains("\"status\":\"LOGIN_REQUIRED\"") ||
+                        body.contains("EMBED_DISABLED") ||
+                        body.contains("VIDEO_UNAVAILABLE") ||
+                        body.contains("unavailable_message") ||
+                        body.contains("Watch on YouTube") ||
+                        body.contains("YouTube에서 보기") ||
+                        body.contains("\"playableInEmbed\":false")
+
+                    if (blockedByEmbed) {
+                        dispatchYtCheckResult(reqSeq, cleanId, "blocked", "저작권·퍼가기 차단 영상")
+                    } else if (oCode == 200 && (body.contains("\"status\":\"OK\"") || body.contains("\"playableInEmbed\":true") || body.contains("ytcfg.set"))) {
+                        dispatchYtCheckResult(reqSeq, cleanId, "ok", "")
+                    } else {
+                        dispatchYtCheckResult(reqSeq, cleanId, "unknown", "")
+                    }
+                } catch (_: Exception) {
+                    dispatchYtCheckResult(reqSeq, cleanId, "unknown", "")
+                }
+            }.start()
+        }
+    }
+
+    private fun dispatchYtCheckResult(reqSeq: Int, ytId: String, status: String, reason: String) {
+        val idJson = JSONObject.quote(ytId)
+        val statusJson = JSONObject.quote(status)
+        val reasonJson = JSONObject.quote(reason)
+        runOnUiThread {
+            if (::webView.isInitialized) {
+                webView.evaluateJavascript(
+                    "(function(){try{if(typeof window.__onNativeYtCheck==='function'){window.__onNativeYtCheck($reqSeq,$idJson,$statusJson,$reasonJson);}}catch(e){}})()",
+                    null
+                )
             }
         }
     }
