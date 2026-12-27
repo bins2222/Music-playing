@@ -1093,23 +1093,6 @@
       background: var(--accent);
       border-color: var(--accent);
     }
-    .homonym-badge {
-      font-size: 0.68rem;
-      font-weight: 700;
-      padding: 2px 7px;
-      border-radius: 999px;
-      border: 1px solid rgba(245, 158, 11, 0.38);
-      background: rgba(245, 158, 11, 0.14);
-      color: #fcd34d;
-      cursor: pointer;
-      flex-shrink: 0;
-      line-height: 1.25;
-      transition: 0.14s;
-    }
-    .homonym-badge:hover {
-      background: rgba(245, 158, 11, 0.28);
-      color: #fff;
-    }
     .homonym-hint {
       display: none;
       align-items: center;
@@ -6656,31 +6639,6 @@
       return getSameTitleCountMap().get(k) || 0;
     }
 
-    function openSameTitleView(titleText) {
-      const clean = getBaseSongTitle(titleText);
-      if (!clean) return;
-      activeTab = 'library';
-      selectedArtist = 'ALL';
-      sourceFilter = 'all';
-      libFavOnly = false;
-      searchQuery = clean;
-      const libSearchEl = document.getElementById('libSearchInput');
-      const libClearEl = document.getElementById('libSearchClear');
-      if (libSearchEl) libSearchEl.value = clean;
-      if (libClearEl) libClearEl.classList.add('show');
-      document.querySelectorAll('#sourceFilterChips .chip[data-src]').forEach(c => {
-        c.classList.toggle('active', c.dataset.src === 'all');
-      });
-      document.querySelectorAll('.main-tab').forEach(b => {
-        b.classList.toggle('active', b.dataset.tab === 'library');
-      });
-      document.getElementById('view-playlist').classList.remove('active');
-      document.getElementById('view-library').classList.add('active');
-      renderAll();
-      const cnt = getSameTitleCount(clean);
-      showMiniHint(`'${clean}' 동명곡 ${cnt}곡 모아보기`);
-    }
-
     function getArtistGroupById(agId) {
       return (state.artistGroups || []).find(g => g.id === agId) || null;
     }
@@ -8993,7 +8951,6 @@
                   <span style="font-size:0.76rem; color:var(--text-dim);">${idx + 1}.</span>
                   <span class="track-title">${escapeHtml(t.title)}</span>
                   <span class="src-badge ${badgeCls}">${badgeTxt}</span>
-                  ${getSameTitleCount(t.title) > 1 ? `<button type="button" class="homonym-badge" data-action="same-title" data-title="${escapeHtml(t.title)}" title="같은 제목의 곡 모두 보기">동명 ${getSameTitleCount(t.title)}</button>` : ''}
                 </div>
                 <div class="track-sub">
                   <span>🎤 ${escapeHtml(formatTrackArtists(t))}</span>
@@ -9286,7 +9243,6 @@
                 <div class="track-title-row">
                   <span class="track-title">${escapeHtml(t.title)}</span>
                   <span class="src-badge ${badgeCls}">${badgeTxt}</span>
-                  ${getSameTitleCount(t.title) > 1 ? `<button type="button" class="homonym-badge" data-action="same-title" data-title="${escapeHtml(t.title)}" title="같은 제목의 곡 모두 보기">동명 ${getSameTitleCount(t.title)}</button>` : ''}
                 </div>
                 <div class="track-sub">
                   <span>🎤 ${escapeHtml(formatTrackArtists(t))}</span>
@@ -13670,8 +13626,6 @@
         }
       } else if (action === 'queue-next') {
         toggleQueueNext(id);
-      } else if (action === 'same-title') {
-        openSameTitleView(btn.dataset.title || '');
       } else if (action === 'toggle-fav') {
         const trk = getTrackById(id);
         if (!trk) return;
