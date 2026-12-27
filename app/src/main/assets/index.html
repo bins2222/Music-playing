@@ -1423,6 +1423,9 @@
       margin-top: 6px;
       max-height: 110px;
       overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+      touch-action: pan-y;
     }
     .pl-jump-results.show { display: flex; }
     .pl-jump-chip {
@@ -1945,6 +1948,8 @@
     .lib-pick-scroll {
       max-height: 52vh;
       overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
       display: flex;
       flex-direction: column;
       gap: 6px;
@@ -2014,8 +2019,11 @@
       border-radius: 11px;
       box-shadow: 0 14px 34px rgba(0, 0, 0, 0.65);
       z-index: 95;
-      max-height: 248px;
+      max-height: min(300px, calc(var(--app-h, 100dvh) * 0.42));
       overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+      touch-action: pan-y;
       padding: 5px;
       display: none;
       flex-direction: column;
@@ -2027,7 +2035,9 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      padding: 8px 10px;
+      padding: 9px 10px;
+      min-height: 40px;
+      flex-shrink: 0;
       border-radius: 8px;
       cursor: pointer;
       color: var(--text);
@@ -2037,6 +2047,10 @@
       border: 1px solid transparent;
       text-align: left;
       width: 100%;
+      touch-action: pan-y;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
       transition: 0.1s;
     }
     .ac-item:hover,
@@ -8927,8 +8941,37 @@
     function createSmartAutocomplete({ inputEl, menuEl, getSuggestions, onSelect, completeOnTab = true }) {
       let items = [];
       let activeIdx = 0;
+      let acTimer = null;
+      let blurTimer = null;
+      let downState = null;
+      let isPointerInMenu = false;
+      let lastMenuScrollAt = 0;
+      let lastPickAt = 0;
+      let suppressNextClick = false;
+      let suppressNextClickTimer = null;
+
+      function clearBlurTimer() {
+        if (blurTimer) {
+          clearTimeout(blurTimer);
+          blurTimer = null;
+        }
+      }
+
+      function armLocalClickSuppress() {
+        suppressNextClick = true;
+        clearTimeout(suppressNextClickTimer);
+        suppressNextClickTimer = setTimeout(() => {
+          suppressNextClick = false;
+          suppressNextClickTimer = null;
+        }, 450);
+      }
 
       function close() {
+        clearTimeout(acTimer);
+        acTimer = null;
+        clearBlurTimer();
+        downState = null;
+        isPointerInMenu = false;
         items = [];
         activeIdx = 0;
         menuEl.classList.remove('open');
@@ -8946,7 +8989,7 @@
         menuEl.innerHTML = items.map((it, idx) => `
           <button type="button" class="ac-item ${idx === activeIdx ? 'active' : ''}" data-ac-idx="${idx}">
             <div class="ac-item-left">
-              ${it.thumb ? `<img class="ac-thumb" src="${escapeHtml(it.thumb)}" alt="" onerror="this.remove()" />` : ''}
+              ${it.thumb ? `<img class="ac-thumb" src="${escapeHtml(it.thumb)}" loading="lazy" decoding="async" alt="" onerror="this.remove()" />` : ''}
               <span class="ac-kind ${it.kindClass}">${it.kindLabel}</span>
               <span class="ac-item-text">${it.html}</span>
             </div>
@@ -8955,26 +8998,44 @@
         menuEl.classList.add('open');
       }
 
+      function scrollActiveItemIntoView() {
+        const act = menuEl.querySelector('.ac-item.active');
+        if (act && typeof act.scrollIntoView === 'function') {
+          try { act.scrollIntoView({ block: 'nearest' }); } catch (_) {}
+        }
+      }
+
       function pick(idx) {
         const item = items[idx];
         if (!item) return;
+        lastPickAt = Date.now();
         close();
         onSelect(item);
       }
 
-      let acTimer = null;
       inputEl.addEventListener('input', () => {
         activeIdx = 0;
         clearTimeout(acTimer);
-        acTimer = setTimeout(render, 60);
+        acTimer = setTimeout(() => {
+          acTimer = null;
+          render();
+          menuEl.scrollTop = 0;
+        }, 60);
       });
 
       inputEl.addEventListener('focus', () => {
+        clearBlurTimer();
         if (inputEl.value.trim()) render();
       });
 
       inputEl.addEventListener('blur', () => {
-        setTimeout(close, 160);
+        clearBlurTimer();
+        blurTimer = setTimeout(() => {
+          blurTimer = null;
+          // Keep dropdown open while scrolling/dragging inside menuEl
+          if (isPointerInMenu || (Date.now() - lastMenuScrollAt < 350)) return;
+          close();
+        }, 180);
       });
 
       inputEl.addEventListener('keydown', (e) => {
@@ -8983,10 +9044,12 @@
           e.preventDefault();
           activeIdx = (activeIdx + 1) % items.length;
           render();
+          scrollActiveItemIntoView();
         } else if (e.key === 'ArrowUp') {
           e.preventDefault();
           activeIdx = (activeIdx - 1 + items.length) % items.length;
           render();
+          scrollActiveItemIntoView();
         } else if (e.key === 'Tab' && completeOnTab) {
           e.preventDefault();
           pick(activeIdx);
@@ -8999,20 +9062,103 @@
         }
       });
 
-      menuEl.addEventListener('pointerdown', (e) => {
-        const btn = e.target.closest('[data-ac-idx]');
-        if (!btn) return;
-        e.preventDefault();
-        e.stopPropagation();
-        // Prevent touch ghost-click from falling through to quick-pick chips underneath after menu closes
-        armPostReleaseClickSuppression(450);
-        pick(Number(btn.dataset.acIdx));
+      // Keep focus on input when clicking items on desktop without breaking scrollbar drag
+      menuEl.addEventListener('mousedown', (e) => {
+        clearBlurTimer();
+        if (e.target.closest('[data-ac-idx]')) {
+          e.preventDefault();
+        }
       });
 
+      menuEl.addEventListener('scroll', () => {
+        lastMenuScrollAt = Date.now();
+        clearBlurTimer();
+        if (downState) downState.moved = true;
+      }, { passive: true });
+
+      // Tap-vs-scroll gesture handling: touching/swiping to scroll never selects an item
+      menuEl.addEventListener('pointerdown', (e) => {
+        if (e.button && e.button !== 0) return;
+        clearBlurTimer();
+        isPointerInMenu = true;
+        const btn = e.target.closest('[data-ac-idx]');
+        downState = {
+          id: e.pointerId,
+          x: e.clientX,
+          y: e.clientY,
+          scrollTop: menuEl.scrollTop,
+          moveLimit: e.pointerType === 'touch' ? 10 : 6,
+          idx: btn ? Number(btn.dataset.acIdx) : -1,
+          moved: false
+        };
+      }, { passive: true });
+
+      menuEl.addEventListener('pointermove', (e) => {
+        if (!downState || e.pointerId !== downState.id) return;
+        const dist = Math.hypot(e.clientX - downState.x, e.clientY - downState.y);
+        if (dist > downState.moveLimit || Math.abs(menuEl.scrollTop - downState.scrollTop) > 1) {
+          downState.moved = true;
+        }
+      }, { passive: true });
+
+      menuEl.addEventListener('pointercancel', (e) => {
+        if (downState && e.pointerId === downState.id) {
+          downState = null;
+        }
+        isPointerInMenu = false;
+        clearBlurTimer();
+      }, { passive: true });
+
+      window.addEventListener('pointerup', (e) => {
+        if (!menuEl.contains(e.target) && downState && e.pointerId === downState.id) {
+          downState = null;
+          isPointerInMenu = false;
+        } else if (isPointerInMenu && !menuEl.contains(e.target)) {
+          isPointerInMenu = false;
+        }
+      }, { passive: true });
+
+      menuEl.addEventListener('pointerup', (e) => {
+        const ds = downState;
+        downState = null;
+        isPointerInMenu = false;
+        if (!ds || e.pointerId !== ds.id) return;
+
+        const dist = Math.hypot(e.clientX - ds.x, e.clientY - ds.y);
+        const scrolledDuringPress = Math.abs(menuEl.scrollTop - ds.scrollTop) > 1;
+        if (ds.moved || dist > ds.moveLimit || scrolledDuringPress || ds.idx < 0) {
+          // User scrolled/swiped — keep menu open without selecting
+          return;
+        }
+
+        const btn = e.target.closest('[data-ac-idx]');
+        if (!btn || Number(btn.dataset.acIdx) !== ds.idx) return;
+
+        e.preventDefault();
+        e.stopPropagation();
+        armLocalClickSuppress();
+        // Prevent touch ghost-click from falling through to quick-pick chips / track cards underneath
+        armPostReleaseClickSuppression(450);
+        pick(ds.idx);
+      });
+
+      // Accessibility / synthetic Enter click fallback only
       menuEl.addEventListener('click', (e) => {
         e.preventDefault();
         e.stopPropagation();
+        if (suppressNextClick || (Date.now() - lastPickAt) < 400) return;
+        if (e.detail === 0) {
+          const btn = e.target.closest('[data-ac-idx]');
+          if (btn) pick(Number(btn.dataset.acIdx));
+        }
       });
+
+      // Close cleanly when tapping/clicking anywhere outside input and dropdown
+      document.addEventListener('pointerdown', (e) => {
+        if (!menuEl.classList.contains('open')) return;
+        if (menuEl.contains(e.target) || inputEl.contains(e.target)) return;
+        close();
+      }, { passive: true });
 
       return { render, close };
     }
@@ -9132,7 +9278,7 @@
           }
         }
 
-        return out.sort((a, b) => b.score - a.score).slice(0, 8);
+        return out.sort((a, b) => b.score - a.score).slice(0, 20);
       },
       onSelect: (item) => {
         if (item.type === 'group') {
@@ -9179,7 +9325,7 @@
           libSearchInput.value = item.label;
           libSearchClear.classList.add('show');
           renderAll();
-          const card = document.querySelector(`#libraryContainer .track-card[data-card-id="${item.id}"]`);
+          const card = ensureLibraryTrackRendered(item.id);
           if (card) {
             card.scrollIntoView({ behavior: 'smooth', block: 'center' });
             card.classList.remove('jump-flash');
@@ -9330,7 +9476,7 @@
             });
           }
         }
-        return out.sort((a, b) => b.score - a.score).slice(0, 6);
+        return out.sort((a, b) => b.score - a.score).slice(0, 15);
       },
       onSelect: (item) => {
         const inp = document.getElementById('addFromLibSearch');
@@ -9378,10 +9524,15 @@
       }
     });
     libSearchClear.addEventListener('click', () => {
+      clearTimeout(libSearchDebounceTimer);
+      libSearchDebounceTimer = null;
       searchQuery = '';
       libSearchInput.value = '';
       libSearchClear.classList.remove('show');
       libSearchAC.close();
+      libRenderedCount = 0;
+      const c = document.getElementById('libraryContainer');
+      if (c) c.scrollTop = 0;
       renderLibrary();
     });
 
