@@ -1071,6 +1071,69 @@
       z-index: 40;
       transition: opacity 0.2s, transform 0.2s;
     }
+    .yt-float-close {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(15, 15, 20, 0.82);
+      color: #fff;
+      font-size: 0.85rem;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      z-index: 10;
+      transition: 0.14s;
+    }
+    .yt-float-close:hover {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+    .homonym-badge {
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      border: 1px solid rgba(245, 158, 11, 0.38);
+      background: rgba(245, 158, 11, 0.14);
+      color: #fcd34d;
+      cursor: pointer;
+      flex-shrink: 0;
+      line-height: 1.25;
+      transition: 0.14s;
+    }
+    .homonym-badge:hover {
+      background: rgba(245, 158, 11, 0.28);
+      color: #fff;
+    }
+    .homonym-hint {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 0.74rem;
+      color: #fde68a;
+      background: rgba(245, 158, 11, 0.1);
+      border: 1px solid rgba(245, 158, 11, 0.28);
+      padding: 6px 9px;
+      border-radius: 8px;
+      margin-top: 6px;
+      line-height: 1.35;
+    }
+    .homonym-hint.show { display: flex; }
+    .ac-thumb {
+      width: 24px;
+      height: 24px;
+      border-radius: 5px;
+      object-fit: cover;
+      flex-shrink: 0;
+      background: var(--bg);
+    }
     .yt-float-box.hidden-player {
       width: 200px;
       height: 112px;
@@ -2303,6 +2366,7 @@
 
   <!-- Floating YouTube Player -->
   <div class="yt-float-box hidden-player" id="ytFloatBox">
+    <button type="button" class="yt-float-close" id="closeYtFloatBtn" title="영상 닫기">✕</button>
     <div id="yt-player"></div>
   </div>
 
@@ -2362,6 +2426,7 @@
           <label>곡 제목 *</label>
           <input type="text" id="inputTitle" required placeholder="" />
           <div class="title-suggest-row" id="ytTitleSuggestRow"></div>
+          <div class="homonym-hint" id="titleHomonymHint"></div>
         </div>
 
         <div class="form-group">
@@ -2511,6 +2576,914 @@
 
     const defaultBackupData = {
           "tracks": [
+                {
+                      "id": "trk-1798301051000-add51",
+                      "sourceType": "youtube",
+                      "ytId": "OiwAkv4IZvk",
+                      "url": "https://www.youtube.com/watch?v=OiwAkv4IZvk",
+                      "title": "부엉이",
+                      "artist": "이오몽",
+                      "artists": [
+                            "이오몽"
+                      ],
+                      "tags": [
+                            "커버곡",
+                            "Live"
+                      ],
+                      "memo": "국악 ver.",
+                      "repeat": false,
+                      "favorite": false
+                },
+                {
+                      "id": "trk-1798301050000-add50",
+                      "sourceType": "youtube",
+                      "ytId": "v8Q3XdUR2YQ",
+                      "url": "https://www.youtube.com/watch?v=v8Q3XdUR2YQ",
+                      "title": "TSUNAMI",
+                      "artist": "im미오",
+                      "artists": [
+                            "im미오"
+                      ],
+                      "tags": [
+                            "커버곡",
+                            "Live"
+                      ],
+                      "memo": "쓰나미",
+                      "repeat": false,
+                      "favorite": false
+                },
+                {
+                      "id": "trk-1798301049000-add49",
+                      "sourceType": "youtube",
+                      "ytId": "pmrcOf57SbY",
+                      "url": "https://www.youtube.com/watch?v=pmrcOf57SbY",
+                      "title": "빨간립스틱",
+                      "artist": "im미오, 문모모, 송밤",
+                      "artists": [
+                            "im미오",
+                            "문모모",
+                            "송밤"
+                      ],
+                      "tags": [
+                            "커버곡"
+                      ],
+                      "memo": "",
+                      "repeat": false,
+                      "favorite": false
+                },
+                {
+                      "id": "trk-1798301048000-add48",
+                      "sourceType": "youtube",
+                      "ytId": "HEk1dC9b_jo",
+                      "url": "https://www.youtube.com/watch?v=HEk1dC9b_jo",
+                      "title": "어른",
+                      "artist": "토키노 메리",
+                      "artists": [
+                            "토키노 메리"
+                      ],
+                      "tags": [
+                            "스텔라이브",
+                            "커버곡",
+                            "Live"
+                      ],
+                      "memo": "",
+                      "repeat": false,
+                      "favorite": false
+                },
+                {
+                      "id": "trk-1798301047000-add47",
+                      "sourceType": "youtube",
+                      "ytId": "jGSIfooCdb8",
+                      "url": "https://www.youtube.com/watch?v=jGSIfooCdb8",
+                      "title": "ゼロイチ",
+                      "artist": "토키노 메리",
+                      "artists": [
+                            "토키노 메리"
+                      ],
+                      "tags": [
+                            "스텔라이브",
+                            "커버곡",
+                            "Live"
+                      ],
+                      "memo": "제로이치",
+                      "repeat": false,
+                      "favorite": false
+                },
+                {
+                      "id": "trk-1798301046000-add46",
+                      "sourceType": "youtube",
+                      "ytId": "5uOxZswwBx4",
+                      "url": "https://www.youtube.com/watch?v=5uOxZswwBx4",
+                      "title": "メイド☆至上主義",
+                      "artist": "네네코 마시로, 아오쿠모 린",
+                      "artists": [
+                            "네네코 마시로",
+                            "아오쿠모 린"
+                      ],
+                      "tags": [
+                            "스텔라이브",
+                            "커버곡",
+                            "듀엣"
+                      ],
+                      "memo": "메이드지상주의",
+                      "repeat": false,
+                      "favorite": false
+                },
+                {
+                      "id": "trk-1798301045000-add45",
+                      "sourceType": "youtube",
+                      "ytId": "Z5N_XqM9Nl8",
+                      "url": "https://www.youtube.com/watch?v=Z5N_XqM9Nl8",
+                      "title": "BUMPA",
+                      "artist": "네네코 마시로",
+                      "artists": [
+                            "네네코 마시로"
+                      ],
+                      "tags": [
+                            "스텔라이브",
+                            "커버곡"
+                      ],
+                      "memo": "",
+                      "repeat": false,
+                      "favorite": false
+                },
+                {
+                      "id": "trk-1798301044000-add44",
+                      "sourceType": "youtube",
+                      "ytId": "vPFzWl54pt0",
+                      "url": "https://www.youtube.com/watch?v=vPFzWl54pt0",
+                      "title": "真生活",
+                      "artist": "아야츠노 유니",
+                      "artists": [
+                            "아야츠노 유니"
+                      ],
+                      "tags": [
+                            "스텔라이브",
+                            "커버곡"
+                      ],
+                      "memo": "참생활",
+                      "repeat": false,
+                      "favorite": false
+                },
+                {
+                      "id": "trk-1798301043000-add43",
+                      "sourceType": "youtube",
+                      "ytId": "kNzGpNEdBqw",
+                      "url": "https://www.youtube.com/watch?v=kNzGpNEdBqw",
+                      "title": "オーバーライド",
+                      "artist": "아야츠노 유니",
+                      "artists": [
+                            "아야츠노 유니"
+                      ],
+                      "tags": [
+                            "스텔라이브",
+                            "커버곡"
+                      ],
+                      "memo": "오버라이드",
+                      "repeat": false,
+                      "favorite": false
+                },
+                {
+                      "id": "trk-1798301042000-add42",
+                      "sourceType": "youtube",
+                      "ytId": "FyfWg4CLLJE",
+                      "url": "https://www.youtube.com/watch?v=FyfWg4CLLJE",
+                      "title": "FANFARE!",
+                      "artist": "스텔라이브",
+                      "artists": [
+                            "스텔라이브"
+                      ],
+                      "tags": [
+                            "원곡"
+                      ],
+                      "memo": "",
+                      "repeat": false,
+                      "favorite": false
+                },
+                {
+                      "id": "trk-1798301041000-add41",
+                      "sourceType": "youtube",
+                      "ytId": "DMk4_4Xytz4",
+                      "url": "https://www.youtube.com/watch?v=DMk4_4Xytz4",
+                      "title": "Alice in Musicland",
+                      "artist": "스텔라이브",
+                      "artists": [
+                            "스텔라이브"
+                      ],
+                      "tags": [
+                            "커버곡"
+                      ],
+                      "memo": "",
+                      "repeat": false,
+                      "favorite": false
+                },
+                {
+                      "id": "trk-1798301040000-add40",
+                      "sourceType": "youtube",
+                      "ytId": "TCPva25tZg8",
+                      "url": "https://www.youtube.com/watch?v=TCPva25tZg8",
+                      "title": "ねむるまち",
+                      "artist": "하나코 나나",
+                      "artists": [
+                            "하나코 나나"
+                      ],
+                      "tags": [
+                            "스텔라이브",
+                            "커버곡"
+                      ],
+                      "memo": "잠드는 거리",
+                      "repeat": false,
+                      "favorite": false
+                },
+                {
+                      "id": "trk-1798301039000-add39",
+                      "sourceType": "youtube",
+                      "ytId": "6gEc7lUi6xs",
+                      "url": "https://www.youtube.com/watch?v=6gEc7lUi6xs",
+                      "title": "ヒビカセ",
+                      "artist": "하나코 나나, 텐코 시부키",
+                      "artists": [
+                            "하나코 나나",
+                            "텐코 시부키"
+                      ],
+                      "tags": [
+                            "스텔라이브",
+                            "커버곡",
+                            "듀엣"
+                      ],
+                      "memo": "울려퍼져라",
+                      "repeat": false,
+                      "favorite": false
+                },
+                {
+                      "id": "trk-1798301038000-add38",
+                      "sourceType": "youtube",
+                      "ytId": "8lD-6Xyq4Lg",
+                      "url": "https://www.youtube.com/watch?v=8lD-6Xyq4Lg",
+                      "title": "BALALAIKA",
+                      "artist": "하나코 나나",
+                      "artists": [
+                            "하나코 나나"
+                      ],
+                      "tags": [
+                            "스텔라이브",
+                            "커버곡"
+                      ],
+                      "memo": "발랄라이카",
+                      "repeat": false,
+                      "favorite": false
+                },
+                {
+                      "id": "trk-1798301037000-add37",
+                      "sourceType": "youtube",
+                      "ytId": "vD5g9qVz4zg",
+                      "url": "https://www.youtube.com/watch?v=vD5g9qVz4zg",
+                      "title": "ラブレター",
+                      "artist": "텐코 시부키",
+                      "artists": [
+                            "텐코 시부키"
+                      ],
+                      "tags": [
+                            "스텔라이브",
+                            "커버곡"
+                      ],
+                      "memo": "러브레터",
+                      "repeat": false,
+                      "favorite": false
+                },
+                {
+                      "id": "trk-1798301036000-add36",
+                      "sourceType": "youtube",
+                      "ytId": "3Xf1Wt7Z-RY",
+                      "url": "https://www.youtube.com/watch?v=3Xf1Wt7Z-RY",
+                      "title": "革命道中",
+                      "artist": "텐코 시부키",
+                      "artists": [
+                            "텐코 시부키"
+                      ],
+                      "tags": [
+                            "스텔라이브",
+                            "커버곡"
+                      ],
+                      "memo": "혁명도중",
+                      "repeat": false,
+                      "favorite": false
+                },
+                {
+                      "id": "trk-1798301035000-add35",
+                      "sourceType": "youtube",
+                      "ytId": "9a_qB79ntPQ",
+                      "url": "https://www.youtube.com/watch?v=9a_qB79ntPQ",
+                      "title": "chocolate box",
+                      "artist": "아오쿠모 린, 아야츠노 유니",
+                      "artists": [
+                            "아오쿠모 린",
+                            "아야츠노 유니"
+                      ],
+                      "tags": [
+                            "스텔라이브",
+                            "커버곡",
+                            "듀엣"
+                      ],
+                      "memo": "",
+                      "repeat": false,
+                      "favorite": false
+                },
+                {
+                      "id": "trk-1798301034000-add34",
+                      "sourceType": "youtube",
+                      "ytId": "gnS4fR3H-As",
+                      "url": "https://www.youtube.com/watch?v=gnS4fR3H-As",
+                      "title": "モエチャッカファイア",
+                      "artist": "아오쿠모 린",
+                      "artists": [
+                            "아오쿠모 린"
+                      ],
+                      "tags": [
+                            "스텔라이브",
+                            "커버곡"
+                      ],
+                      "memo": "차가운상어아가씨",
+                      "repeat": false,
+                      "favorite": false
+                },
+                {
+                      "id": "trk-1798301033000-add33",
+                      "sourceType": "youtube",
+                      "ytId": "eHiPI6fybFo",
+                      "url": "https://www.youtube.com/watch?v=eHiPI6fybFo",
+                      "title": "Dynamite",
+                      "artist": "아오쿠모 린, 네리사 레이븐크로프트",
+                      "artists": [
+                            "아오쿠모 린",
+                            "네리사 레이븐크로프트"
+                      ],
+                      "tags": [
+                            "스텔라이브",
+                            "커버곡",
+                            "듀엣"
+                      ],
+                      "memo": "",
+                      "repeat": false,
+                      "favorite": false
+                },
+                {
+                      "id": "trk-1798301032000-add32",
+                      "sourceType": "youtube",
+                      "ytId": "y1nUYj_D1Es",
+                      "url": "https://www.youtube.com/watch?v=y1nUYj_D1Es",
+                      "title": "千鳥",
+                      "artist": "아오쿠모 린",
+                      "artists": [
+                            "아오쿠모 린"
+                      ],
+                      "tags": [
+                            "스텔라이브",
+                            "커버곡"
+                      ],
+                      "memo": "물떼새",
+                      "repeat": false,
+                      "favorite": false
+                },
+                {
+                      "id": "trk-1798301031000-add31",
+                      "sourceType": "youtube",
+                      "ytId": "jTUOSAmCqeI",
+                      "url": "https://www.youtube.com/watch?v=jTUOSAmCqeI",
+                      "title": "ダンスホール",
+                      "artist": "아오쿠모 린",
+                      "artists": [
+                            "아오쿠모 린"
+                      ],
+                      "tags": [
+                            "스텔라이브",
+                            "커버곡"
+                      ],
+                      "memo": "댄스홀",
+                      "repeat": false,
+                      "favorite": false
+                },
+                {
+                      "id": "trk-1798301030000-add30",
+                      "sourceType": "youtube",
+                      "ytId": "jyU6GkzD2CA",
+                      "url": "https://www.youtube.com/watch?v=jyU6GkzD2CA",
+                      "title": "死神",
+                      "artist": "아오쿠모 린",
+                      "artists": [
+                            "아오쿠모 린"
+                      ],
+                      "tags": [
+                            "스텔라이브",
+                            "커버곡"
+                      ],
+                      "memo": "사신",
+                      "repeat": false,
+                      "favorite": false
+                },
+                {
+                      "id": "trk-1798301029000-add29",
+                      "sourceType": "youtube",
+                      "ytId": "KSCTkOn5Niw",
+                      "url": "https://www.youtube.com/watch?v=KSCTkOn5Niw",
+                      "title": "STAY",
+                      "artist": "아오쿠모 린",
+                      "artists": [
+                            "아오쿠모 린"
+                      ],
+                      "tags": [
+                            "스텔라이브",
+                            "커버곡"
+                      ],
+                      "memo": "",
+                      "repeat": false,
+                      "favorite": false
+                },
+                {
+                      "id": "trk-1798301028000-add28",
+                      "sourceType": "youtube",
+                      "ytId": "3Y7Ek6YSGPE",
+                      "url": "https://www.youtube.com/watch?v=3Y7Ek6YSGPE",
+                      "title": "청록",
+                      "artist": "아카네 리제",
+                      "artists": [
+                            "아카네 리제"
+                      ],
+                      "tags": [
+                            "스텔라이브",
+                            "커버곡"
+                      ],
+                      "memo": "Blue Rock",
+                      "repeat": false,
+                      "favorite": false
+                },
+                {
+                      "id": "trk-1798301027000-add27",
+                      "sourceType": "youtube",
+                      "ytId": "q2uHl6EJh-k",
+                      "url": "https://www.youtube.com/watch?v=q2uHl6EJh-k",
+                      "title": "Surges",
+                      "artist": "아카네 리제",
+                      "artists": [
+                            "아카네 리제"
+                      ],
+                      "tags": [
+                            "스텔라이브",
+                            "커버곡"
+                      ],
+                      "memo": "",
+                      "repeat": false,
+                      "favorite": false
+                },
+                {
+                      "id": "trk-1798301026000-add26",
+                      "sourceType": "youtube",
+                      "ytId": "GdH0TsPznUs",
+                      "url": "https://www.youtube.com/watch?v=GdH0TsPznUs",
+                      "title": "LADY",
+                      "artist": "아이리 칸나",
+                      "artists": [
+                            "아이리 칸나"
+                      ],
+                      "tags": [
+                            "스텔라이브",
+                            "커버곡"
+                      ],
+                      "memo": "",
+                      "repeat": false,
+                      "favorite": false
+                },
+                {
+                      "id": "trk-1798301025000-add25",
+                      "sourceType": "youtube",
+                      "ytId": "MhtScZvcsiQ",
+                      "url": "https://www.youtube.com/watch?v=MhtScZvcsiQ",
+                      "title": "私は最強",
+                      "artist": "아이리 칸나",
+                      "artists": [
+                            "아이리 칸나"
+                      ],
+                      "tags": [
+                            "스텔라이브",
+                            "커버곡"
+                      ],
+                      "memo": "나는 최강",
+                      "repeat": false,
+                      "favorite": false
+                },
+                {
+                      "id": "trk-1798301024000-add24",
+                      "sourceType": "youtube",
+                      "ytId": "eNlXPUp9WBw",
+                      "url": "https://www.youtube.com/watch?v=eNlXPUp9WBw",
+                      "title": "ERROR",
+                      "artist": "아이리 칸나",
+                      "artists": [
+                            "아이리 칸나"
+                      ],
+                      "tags": [
+                            "스텔라이브",
+                            "커버곡"
+                      ],
+                      "memo": "",
+                      "repeat": false,
+                      "favorite": false
+                },
+                {
+                      "id": "trk-1798301023000-add23",
+                      "sourceType": "youtube",
+                      "ytId": "QzYfbcR1Gqw",
+                      "url": "https://www.youtube.com/watch?v=QzYfbcR1Gqw",
+                      "title": "지금부터",
+                      "artist": "Hebi",
+                      "artists": [
+                            "Hebi"
+                      ],
+                      "tags": [
+                            "원곡",
+                            "칸나"
+                      ],
+                      "memo": "",
+                      "repeat": false,
+                      "favorite": false
+                },
+                {
+                      "id": "trk-1798301022000-add22",
+                      "sourceType": "youtube",
+                      "ytId": "UOlTw3gZuCo",
+                      "url": "https://www.youtube.com/watch?v=UOlTw3gZuCo",
+                      "title": "Be I",
+                      "artist": "Hebi",
+                      "artists": [
+                            "Hebi"
+                      ],
+                      "tags": [
+                            "원곡",
+                            "칸나"
+                      ],
+                      "memo": "",
+                      "repeat": false,
+                      "favorite": false
+                },
+                {
+                      "id": "trk-1798301021000-add21",
+                      "sourceType": "youtube",
+                      "ytId": "_0f5FjEQzsg",
+                      "url": "https://www.youtube.com/watch?v=_0f5FjEQzsg",
+                      "title": "늘 (EVER)",
+                      "artist": "Hebi",
+                      "artists": [
+                            "Hebi"
+                      ],
+                      "tags": [
+                            "원곡",
+                            "칸나"
+                      ],
+                      "memo": "",
+                      "repeat": false,
+                      "favorite": false
+                },
+                {
+                      "id": "trk-1798301020000-add20",
+                      "sourceType": "youtube",
+                      "ytId": "gMjU5XJnc7E",
+                      "url": "https://www.youtube.com/watch?v=gMjU5XJnc7E",
+                      "title": "アスノヨゾラ哨戒班",
+                      "artist": "Hebi",
+                      "artists": [
+                            "Hebi"
+                      ],
+                      "tags": [
+                            "커버곡",
+                            "칸나"
+                      ],
+                      "memo": "내일의 밤하늘 초계반",
+                      "repeat": false,
+                      "favorite": false
+                },
+                {
+                      "id": "trk-1798301019000-add19",
+                      "sourceType": "youtube",
+                      "ytId": "yBMrlUlIMMI",
+                      "url": "https://www.youtube.com/watch?v=yBMrlUlIMMI",
+                      "title": "우르릉 쾅쾅쾅",
+                      "artist": "아이네",
+                      "artists": [
+                            "아이네"
+                      ],
+                      "tags": [
+                            "이세계아이돌",
+                            "커버곡"
+                      ],
+                      "memo": "",
+                      "repeat": false,
+                      "favorite": false
+                },
+                {
+                      "id": "trk-1798301018000-add18",
+                      "sourceType": "youtube",
+                      "ytId": "w345sfmtRkc",
+                      "url": "https://www.youtube.com/watch?v=w345sfmtRkc",
+                      "title": "월령",
+                      "artist": "고세구",
+                      "artists": [
+                            "고세구"
+                      ],
+                      "tags": [
+                            "이세계아이돌",
+                            "커버곡"
+                      ],
+                      "memo": "",
+                      "repeat": false,
+                      "favorite": false
+                },
+                {
+                      "id": "trk-1798301017000-add17",
+                      "sourceType": "youtube",
+                      "ytId": "_KBob6puP0E",
+                      "url": "https://www.youtube.com/watch?v=_KBob6puP0E",
+                      "title": "별이 되지 않아도 돼",
+                      "artist": "고세구",
+                      "artists": [
+                            "고세구"
+                      ],
+                      "tags": [
+                            "이세계아이돌",
+                            "커버곡"
+                      ],
+                      "memo": "",
+                      "repeat": false,
+                      "favorite": false
+                },
+                {
+                      "id": "trk-1798301016000-add16",
+                      "sourceType": "youtube",
+                      "ytId": "bvWCgVly0v0",
+                      "url": "https://www.youtube.com/watch?v=bvWCgVly0v0",
+                      "title": "피차일반",
+                      "artist": "고세구",
+                      "artists": [
+                            "고세구"
+                      ],
+                      "tags": [
+                            "이세계아이돌",
+                            "커버곡"
+                      ],
+                      "memo": "",
+                      "repeat": false,
+                      "favorite": false
+                },
+                {
+                      "id": "trk-1798301015000-add15",
+                      "sourceType": "youtube",
+                      "ytId": "S87ALPYXMEs",
+                      "url": "https://www.youtube.com/watch?v=S87ALPYXMEs",
+                      "title": "해오름",
+                      "artist": "비챤",
+                      "artists": [
+                            "비챤"
+                      ],
+                      "tags": [
+                            "이세계아이돌",
+                            "커버곡"
+                      ],
+                      "memo": "",
+                      "repeat": false,
+                      "favorite": false
+                },
+                {
+                      "id": "trk-1798301014000-add14",
+                      "sourceType": "youtube",
+                      "ytId": "6ap69iUh12Q",
+                      "url": "https://www.youtube.com/watch?v=6ap69iUh12Q",
+                      "title": "차가운 상어 아가씨",
+                      "artist": "비챤",
+                      "artists": [
+                            "비챤"
+                      ],
+                      "tags": [
+                            "이세계아이돌",
+                            "커버곡"
+                      ],
+                      "memo": "モエチャッカファイア",
+                      "repeat": false,
+                      "favorite": false
+                },
+                {
+                      "id": "trk-1798301013000-add13",
+                      "sourceType": "youtube",
+                      "ytId": "hlz74mfG-nM",
+                      "url": "https://www.youtube.com/watch?v=hlz74mfG-nM",
+                      "title": "마지막 재회",
+                      "artist": "릴파",
+                      "artists": [
+                            "릴파"
+                      ],
+                      "tags": [
+                            "이세계아이돌",
+                            "커버곡"
+                      ],
+                      "memo": "",
+                      "repeat": false,
+                      "favorite": false
+                },
+                {
+                      "id": "trk-1798301012000-add12",
+                      "sourceType": "youtube",
+                      "ytId": "OK6YQ47FDmI",
+                      "url": "https://www.youtube.com/watch?v=OK6YQ47FDmI",
+                      "title": "LADY",
+                      "artist": "릴파",
+                      "artists": [
+                            "릴파"
+                      ],
+                      "tags": [
+                            "이세계아이돌",
+                            "커버곡"
+                      ],
+                      "memo": "",
+                      "repeat": false,
+                      "favorite": false
+                },
+                {
+                      "id": "trk-1798301011000-add11",
+                      "sourceType": "youtube",
+                      "ytId": "JwEEIHzZNuQ",
+                      "url": "https://www.youtube.com/watch?v=JwEEIHzZNuQ",
+                      "title": "Always with you",
+                      "artist": "릴파",
+                      "artists": [
+                            "릴파"
+                      ],
+                      "tags": [
+                            "이세계아이돌",
+                            "커버곡"
+                      ],
+                      "memo": "",
+                      "repeat": false,
+                      "favorite": false
+                },
+                {
+                      "id": "trk-1798301010000-add10",
+                      "sourceType": "youtube",
+                      "ytId": "6hEvgKL0ClA",
+                      "url": "https://www.youtube.com/watch?v=6hEvgKL0ClA",
+                      "title": "Promise",
+                      "artist": "릴파",
+                      "artists": [
+                            "릴파"
+                      ],
+                      "tags": [
+                            "이세계아이돌",
+                            "커버곡"
+                      ],
+                      "memo": "",
+                      "repeat": false,
+                      "favorite": false
+                },
+                {
+                      "id": "trk-1798301009000-add09",
+                      "sourceType": "youtube",
+                      "ytId": "JY-gJkMuJ94",
+                      "url": "https://www.youtube.com/watch?v=JY-gJkMuJ94",
+                      "title": "겨울봄",
+                      "artist": "이세계아이돌",
+                      "artists": [
+                            "이세계아이돌"
+                      ],
+                      "tags": [
+                            "원곡"
+                      ],
+                      "memo": "",
+                      "repeat": false,
+                      "favorite": false
+                },
+                {
+                      "id": "trk-1798301008000-add08",
+                      "sourceType": "youtube",
+                      "ytId": "QgMFpuos4Rg",
+                      "url": "https://www.youtube.com/watch?v=QgMFpuos4Rg",
+                      "title": "LOCKDOWN",
+                      "artist": "이세계아이돌",
+                      "artists": [
+                            "이세계아이돌"
+                      ],
+                      "tags": [
+                            "원곡"
+                      ],
+                      "memo": "락다운",
+                      "repeat": false,
+                      "favorite": false
+                },
+                {
+                      "id": "trk-1798301007000-add07",
+                      "sourceType": "youtube",
+                      "ytId": "rDFUl2mHIW4",
+                      "url": "https://www.youtube.com/watch?v=rDFUl2mHIW4",
+                      "title": "KIDDING",
+                      "artist": "이세계아이돌",
+                      "artists": [
+                            "이세계아이돌"
+                      ],
+                      "tags": [
+                            "원곡"
+                      ],
+                      "memo": "키딩",
+                      "repeat": false,
+                      "favorite": false
+                },
+                {
+                      "id": "trk-1798301006000-add06",
+                      "sourceType": "youtube",
+                      "ytId": "53rJX52p3G8",
+                      "url": "https://www.youtube.com/watch?v=53rJX52p3G8",
+                      "title": "Palette",
+                      "artist": "IRyS",
+                      "artists": [
+                            "IRyS"
+                      ],
+                      "tags": [
+                            "홀로라이브",
+                            "커버곡"
+                      ],
+                      "memo": "",
+                      "repeat": false,
+                      "favorite": false
+                },
+                {
+                      "id": "trk-1798301005000-add05",
+                      "sourceType": "youtube",
+                      "ytId": "Ud73fm4Uoq0",
+                      "url": "https://www.youtube.com/watch?v=Ud73fm4Uoq0",
+                      "title": "Palette",
+                      "artist": "토코야미 토와",
+                      "artists": [
+                            "토코야미 토와"
+                      ],
+                      "tags": [
+                            "홀로라이브",
+                            "원곡"
+                      ],
+                      "memo": "",
+                      "repeat": false,
+                      "favorite": false
+                },
+                {
+                      "id": "trk-1798301004000-add04",
+                      "sourceType": "youtube",
+                      "ytId": "3UV8OZj2olg",
+                      "url": "https://www.youtube.com/watch?v=3UV8OZj2olg",
+                      "title": "ERROR",
+                      "artist": "토코야미 토와",
+                      "artists": [
+                            "토코야미 토와"
+                      ],
+                      "tags": [
+                            "홀로라이브",
+                            "커버곡"
+                      ],
+                      "memo": "",
+                      "repeat": false,
+                      "favorite": false
+                },
+                {
+                      "id": "trk-1798301001000-add01",
+                      "sourceType": "youtube",
+                      "ytId": "a51VH9BYzZA",
+                      "url": "https://www.youtube.com/watch?v=a51VH9BYzZA",
+                      "title": "Stellar Stellar",
+                      "artist": "호시마치 스이세이",
+                      "artists": [
+                            "호시마치 스이세이"
+                      ],
+                      "tags": [
+                            "홀로라이브",
+                            "원곡",
+                            "제이팝"
+                      ],
+                      "memo": "",
+                      "repeat": false,
+                      "favorite": false
+                },
+                {
+                      "id": "trk-1798301000000-add00",
+                      "sourceType": "youtube",
+                      "ytId": "8ZP5eqm4JqM",
+                      "url": "https://www.youtube.com/watch?v=8ZP5eqm4JqM",
+                      "title": "ビビデバ",
+                      "artist": "호시마치 스이세이",
+                      "artists": [
+                            "호시마치 스이세이"
+                      ],
+                      "tags": [
+                            "홀로라이브",
+                            "원곡",
+                            "제이팝"
+                      ],
+                      "memo": "비비디바",
+                      "repeat": false,
+                      "favorite": false
+                },
                 {
                       "id": "trk-1798299968367-te9ar",
                       "sourceType": "youtube",
@@ -5167,7 +6140,17 @@
                 "다비치",
                 "AKMU",
                 "거미",
-                "시리안 레인"
+                "시리안 레인",
+                "고세구",
+                "아이네",
+                "호시마치 스이세이",
+                "토코야미 토와",
+                "IRyS",
+                "네리사 레이븐크로프트",
+                "im미오",
+                "문모모",
+                "송밤",
+                "이오몽"
           ],
           "quickArtists": [
                 "tuki",
@@ -5183,7 +6166,8 @@
                 "Live",
                 "발라드",
                 "이세계아이돌",
-                "듀엣"
+                "듀엣",
+                "홀로라이브"
           ],
           "artistGroups": [
                 {
@@ -5204,7 +6188,7 @@
                             "사키하네 후야"
                       ],
                       "parentId": "ag-1797897062019-zoqr",
-                      "collapsed": true
+                      "collapsed": false
                 },
                 {
                       "id": "ag-1797980117809-jugd",
@@ -5216,7 +6200,7 @@
                             "아카네 리제"
                       ],
                       "parentId": "ag-1797897062019-zoqr",
-                      "collapsed": false
+                      "collapsed": true
                 },
                 {
                       "id": "ag-1797980140060-74a0",
@@ -5240,7 +6224,7 @@
                             "하나요 히요리"
                       ],
                       "parentId": "ag-1797897062019-zoqr",
-                      "collapsed": true
+                      "collapsed": false
                 },
                 {
                       "id": "ag-1798170054197-w7g3",
@@ -5248,7 +6232,21 @@
                       "artists": [
                             "릴파",
                             "이세계아이돌",
-                            "비챤"
+                            "비챤",
+                            "고세구",
+                            "아이네"
+                      ],
+                      "parentId": null,
+                      "collapsed": true
+                },
+                {
+                      "id": "ag-1798301000000-holo",
+                      "name": "홀로라이브",
+                      "artists": [
+                            "호시마치 스이세이",
+                            "토코야미 토와",
+                            "IRyS",
+                            "네리사 레이븐크로프트"
                       ],
                       "parentId": null,
                       "collapsed": true
@@ -5273,7 +6271,8 @@
                       "a:hebi",
                       "a:리센느",
                       "g:ag-1798170054197-w7g3",
-                      "a:tuki"
+                      "a:tuki",
+                      "g:ag-1798301000000-holo"
                 ]
           },
           "playlistTreeOrder": {
@@ -5290,8 +6289,8 @@
                 "holdLearned": true,
                 "qpHoldLearned": false,
                 "libShuffle": true,
-                "lastTrackId": "trk-1797985953747-w57bx",
-                "lastScope": "artist:토키노 메리"
+                "lastTrackId": "trk-1798301048000-add48",
+                "lastScope": "artist:ALL"
           }
     };
 
@@ -5347,6 +6346,8 @@
     let cachedArtistsList = [];
     let cachedAgKeysRev = -1;
     let cachedAgKeysMap = new Map();
+    let cachedSameTitleRev = -1;
+    let cachedSameTitleMap = new Map();
 
     // Quick-pick modal UI states
     let qpAddArtistOpen = false;
@@ -5438,6 +6439,7 @@
     let ytTitleFetchSeq = 0;
     let ytTitleFetchTimer = null;
     let currentYtTitleSuggestion = '';
+    let modalDetectedOrigArtist = '';
 
     const audioEl = document.getElementById('htmlAudio');
     const audioFocusKeeper = document.getElementById('audioFocusKeeper');
@@ -5623,6 +6625,60 @@
 
     function invalidateDerivedCaches() {
       stateCacheRev++;
+    }
+
+    function getBaseSongTitle(title) {
+      return String(title || '').normalize('NFC').replace(/\s*\[[^\]]{1,30}\]\s*$/, '').trim();
+    }
+
+    function extractBracketOrigArtist(title) {
+      const m = String(title || '').normalize('NFC').match(/\[([^\]]{1,30})\]\s*$/);
+      return m ? m[1].trim() : '';
+    }
+
+    function getSameTitleCountMap() {
+      if (cachedSameTitleRev === stateCacheRev) return cachedSameTitleMap;
+      const map = new Map();
+      for (const t of (state.tracks || [])) {
+        if (!t || !t.title) continue;
+        const k = normSongKey(getBaseSongTitle(t.title));
+        if (!k) continue;
+        map.set(k, (map.get(k) || 0) + 1);
+      }
+      cachedSameTitleRev = stateCacheRev;
+      cachedSameTitleMap = map;
+      return map;
+    }
+
+    function getSameTitleCount(title) {
+      const k = normSongKey(getBaseSongTitle(title));
+      if (!k) return 0;
+      return getSameTitleCountMap().get(k) || 0;
+    }
+
+    function openSameTitleView(titleText) {
+      const clean = getBaseSongTitle(titleText);
+      if (!clean) return;
+      activeTab = 'library';
+      selectedArtist = 'ALL';
+      sourceFilter = 'all';
+      libFavOnly = false;
+      searchQuery = clean;
+      const libSearchEl = document.getElementById('libSearchInput');
+      const libClearEl = document.getElementById('libSearchClear');
+      if (libSearchEl) libSearchEl.value = clean;
+      if (libClearEl) libClearEl.classList.add('show');
+      document.querySelectorAll('#sourceFilterChips .chip[data-src]').forEach(c => {
+        c.classList.toggle('active', c.dataset.src === 'all');
+      });
+      document.querySelectorAll('.main-tab').forEach(b => {
+        b.classList.toggle('active', b.dataset.tab === 'library');
+      });
+      document.getElementById('view-playlist').classList.remove('active');
+      document.getElementById('view-library').classList.add('active');
+      renderAll();
+      const cnt = getSameTitleCount(clean);
+      showMiniHint(`'${clean}' 동명곡 ${cnt}곡 모아보기`);
     }
 
     function getArtistGroupById(agId) {
@@ -6194,10 +7250,17 @@
         currentTrackId = null;
         isPlaying = false;
       }
+      const deletedBaseTitles = new Set(
+        delIds.map(id => {
+          const t = getTrackById(id);
+          return t ? getBaseSongTitle(t.title) : '';
+        }).filter(Boolean)
+      );
       state.tracks = state.tracks.filter(t => !libBulkSelected.has(t.id));
       for (const pl of state.playlists) {
         pl.trackIds = pl.trackIds.filter(id => !libBulkSelected.has(id));
       }
+      for (const bt of deletedBaseTitles) cleanupOrphanedHomonymBrackets(bt);
       libBulkSelected.clear();
       libBulkMode = false;
       saveState();
@@ -6292,6 +7355,7 @@
         for (const pl of state.playlists) {
           pl.trackIds = pl.trackIds.filter(x => x !== val);
         }
+        cleanupOrphanedHomonymBrackets(title);
         saveState();
         renderAll();
         showUndoToast(`'${title}' 삭제되었습니다`, snap, isLocal ? [val] : []);
@@ -6500,9 +7564,9 @@
             ];
             state.selectedPlaylistId = 'pl-default';
           }
-          // One-time safe merge for the 139-track embedded backup (if device localStorage had older 126-track data)
+          // One-time safe merge for the 189-track embedded backup (tracks + new groups/artists/tags)
           try {
-            if (!localStorage.getItem('mymusic_hub_v5_merged_139')) {
+            if (!localStorage.getItem('mymusic_hub_v5_merged_189')) {
               const existIds = new Set(state.tracks.map(t => t && t.id).filter(Boolean));
               const existYtIds = new Set(state.tracks.map(t => t && t.sourceType === 'youtube' && t.ytId).filter(Boolean));
               const toAdd = [];
@@ -6514,16 +7578,41 @@
                 existIds.add(dt.id);
                 if (dt.ytId) existYtIds.add(dt.ytId);
               }
+              let changed = false;
               if (toAdd.length > 0) {
                 state.tracks = [...toAdd, ...state.tracks];
-                for (const ca of (defaultBackupData.customArtists || [])) {
-                  if (!state.customArtists.some(ex => artistEquals(ex, ca))) {
-                    state.customArtists.push(ca);
+                changed = true;
+              }
+              for (const ca of (defaultBackupData.customArtists || [])) {
+                if (!state.customArtists.some(ex => artistEquals(ex, ca))) {
+                  state.customArtists.push(ca);
+                  changed = true;
+                }
+              }
+              for (const qt of (defaultBackupData.quickTags || [])) {
+                if (!state.quickTags.some(ex => tagEquals(ex, qt))) {
+                  state.quickTags.push(qt);
+                  changed = true;
+                }
+              }
+              for (const dag of (defaultBackupData.artistGroups || [])) {
+                const existAg = state.artistGroups.find(g => g.id === dag.id || normalizeKey(g.name) === normalizeKey(dag.name));
+                if (!existAg) {
+                  state.artistGroups.push(JSON.parse(JSON.stringify(dag)));
+                  changed = true;
+                } else {
+                  for (const m of (dag.artists || [])) {
+                    if (!(existAg.artists || []).some(ex => artistEquals(ex, m))) {
+                      existAg.artists.push(m);
+                      changed = true;
+                    }
                   }
                 }
+              }
+              if (changed) {
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
               }
-              localStorage.setItem('mymusic_hub_v5_merged_139', '1');
+              localStorage.setItem('mymusic_hub_v5_merged_189', '1');
             }
           } catch (_) {}
           ensurePlaylists();
@@ -6625,6 +7714,7 @@
         ...t,
         artists,
         artist: artists.join(', '),
+        origArtist: typeof t.origArtist === 'string' ? t.origArtist.trim() : '',
         repeat: !!t.repeat,
         favorite: !!t.favorite
       };
@@ -7838,7 +8928,8 @@
           jumpBox.innerHTML = matches.slice(0, 12).map(({ id, idx, t, titleM, artistM, artistStr }) => {
             const titleHtml = titleM ? highlightRanges(t.title, titleM.ranges) : escapeHtml(t.title);
             const memoHtml = t.memo ? ` <span style="color:#c4b5fd;">(${escapeHtml(t.memo)})</span>` : '';
-            const subHtml = artistM ? ` <span style="opacity:0.72;">· ${highlightRanges(artistStr, artistM.ranges)}</span>` : '';
+            const artistRendered = artistM ? highlightRanges(artistStr, artistM.ranges) : escapeHtml(artistStr);
+            const subHtml = artistStr ? ` <span style="opacity:0.74;">· ${artistRendered}</span>` : '';
             return `<button type="button" class="pl-jump-chip" data-jump-id="${id}">${idx + 1}. ${titleHtml}${memoHtml}${subHtml}</button>`;
           }).join('');
           jumpBox.classList.add('show');
@@ -7902,6 +8993,7 @@
                   <span style="font-size:0.76rem; color:var(--text-dim);">${idx + 1}.</span>
                   <span class="track-title">${escapeHtml(t.title)}</span>
                   <span class="src-badge ${badgeCls}">${badgeTxt}</span>
+                  ${getSameTitleCount(t.title) > 1 ? `<button type="button" class="homonym-badge" data-action="same-title" data-title="${escapeHtml(t.title)}" title="같은 제목의 곡 모두 보기">동명 ${getSameTitleCount(t.title)}</button>` : ''}
                 </div>
                 <div class="track-sub">
                   <span>🎤 ${escapeHtml(formatTrackArtists(t))}</span>
@@ -8194,6 +9286,7 @@
                 <div class="track-title-row">
                   <span class="track-title">${escapeHtml(t.title)}</span>
                   <span class="src-badge ${badgeCls}">${badgeTxt}</span>
+                  ${getSameTitleCount(t.title) > 1 ? `<button type="button" class="homonym-badge" data-action="same-title" data-title="${escapeHtml(t.title)}" title="같은 제목의 곡 모두 보기">동명 ${getSameTitleCount(t.title)}</button>` : ''}
                 </div>
                 <div class="track-sub">
                   <span>🎤 ${escapeHtml(formatTrackArtists(t))}</span>
@@ -8285,7 +9378,7 @@
     }
 
     function findSameArtistTitleDuplicate(title, artists, memo = '', excludeId = '') {
-      const tKey = normalizeCompactKey(title);
+      const tKey = normalizeCompactKey(getBaseSongTitle(title));
       const mKey = normalizeCompactKey(memo);
       if (!tKey || !Array.isArray(artists) || !artists.length) return null;
       const aKeys = new Set(artists.map(normalizeKey).filter(Boolean));
@@ -8295,7 +9388,7 @@
         if (!t || t.id === excludeId) return false;
         const hasSameArtist = getTrackArtists(t).some(a => aKeys.has(normalizeKey(a)));
         if (!hasSameArtist) return false;
-        const existTitleKey = normalizeCompactKey(t.title);
+        const existTitleKey = normalizeCompactKey(getBaseSongTitle(t.title));
         const existMemoKey = normalizeCompactKey(t.memo || '');
         if (existTitleKey && existTitleKey === tKey) return true;
         if (existMemoKey && existMemoKey === tKey) return true;
@@ -8349,6 +9442,7 @@
         }
         document.getElementById('editTrackId').value = '';
         modalCreatedTrackId = null;
+        modalDetectedOrigArtist = '';
         trackAutoSavedInSession = false;
         lastSavedTrackSig = '';
         document.getElementById('cancelModalBtn').textContent = '취소';
@@ -8419,7 +9513,9 @@
       '임재현', '박효신', '성시경', '폴킴', '볼빨간사춘기', '데이식스', 'day6',
       '뉴진스', 'newjeans', '에스파', 'aespa', '아이브', 'ive', '르세라핌', 'le sserafim',
       '블랙핑크', 'blackpink', '트와이스', 'twice', '방탄소년단', 'bts', '세븐틴', 'seventeen',
-      'imagine dragons', '이매진 드래곤스', 'ariana grande', '아리아나 그란데'
+      'imagine dragons', '이매진 드래곤스', 'ariana grande', '아리아나 그란데',
+      '홀로라이브', 'hololive', '토코야미 토와', 'tokoyami towa', 'towa', 'irys', '네리사 레이븐크로프트', 'nerissa ravencroft', 'nerissa',
+      '이오몽', 'im미오', '문모모', '송밤', 'sondia', '손디아', '에일리'
     ];
 
     const SONG_BILINGUAL_PAIRS = [
@@ -8488,7 +9584,11 @@
       ['メズマライザー', '메스머라이저'], ['強風オールバック', '강풍 올백'], ['テレキャスタービーボーイ', '텔레캐스터 비보이'],
       ['ダーリンダンス', '달링 댄스'], ['ギターと孤独と蒼い惑星', '기타와 고독과 푸른 행성'],
       ['あのバンド', '그 밴드'], ['忘れてやらない', '잊지 않을게'], ['青春コンプレックス', '청춘 콤플렉스'],
-      ['Bling-Bang-Bang-Born', '블링뱅뱅본'], ['オトノケ', '오토노케'], ['ファタール', '파탈']
+      ['Bling-Bang-Bang-Born', '블링뱅뱅본'], ['オトノケ', '오토노케'], ['ファタール', '파탈'],
+      ['ビビデバ', '비비디바'], ['モエチャッカファイア', '차가운 상어 아가씨'], ['千鳥', '물떼새'],
+      ['死神', '사신'], ['革命道中', '혁명도중'], ['ラブレター', '러브레터'], ['ヒビカセ', '울려퍼져라'],
+      ['ねむるまち', '잠드는 거리'], ['真生活', '참생활'], ['メイド☆至上主義', '메이드지상주의'],
+      ['ゼロイチ', '제로이치'], ['TSUNAMI', '쓰나미'], ['청록', 'Blue Rock'], ['BALALAIKA', '발랄라이카']
     ];
 
     const YT_MEDIA_CONTEXT_RE = /(?:원피스\s*필름\s*레드|one\s*piece\s*film\s*red|필름\s*레드|film\s*red|원피스|one\s*piece|귀멸의\s*칼날|주술회전|체인소맨|최애의\s*아이|봇치\s*더\s*록|장송의\s*프리렌|너의\s*이름은|스즈메의\s*문단속|날씨의\s*아이|진격의\s*거인|나루토|블리치|은혼|하이큐|도쿄구울|스파이\s*패밀리|에반게리온|슬램덩크|약속의\s*네버랜드|나의\s*히어로\s*아카데미아|단다단|원신|블루\s*아카이브|로스트아크|lost\s*ark|아케인|arcane|내\s*여자친구는\s*구미호|태양의\s*후예|도깨비|o\.?s\.?t|주제가|삽입곡|오프닝|엔딩|극장판|애니메이션|애니|테마곡|theme\s*song|opening|ending|\bop\d*\b|\bed\d*\b)/gi;
@@ -8946,6 +10046,310 @@
       return buildStrictTitleResult(scored[0].text, inlinePairMap);
     }
 
+    const ORIG_ARTIST_ALIASES = {
+      'tuki.': 'tuki', 'tuki': 'tuki', '츠키': 'tuki',
+      'yoasobi': 'YOASOBI', '요아소비': 'YOASOBI',
+      'vaundy': 'Vaundy', '바운디': 'Vaundy',
+      'ado': 'Ado', '아도': 'Ado', '우타': 'Ado', 'uta': 'Ado', 'ウタ': 'Ado',
+      '優里': '유우리', '유우리': '유우리', 'yuuri': '유우리',
+      '米津玄師': '요네즈 켄시', '요네즈 켄시': '요네즈 켄시', 'kenshi yonezu': '요네즈 켄시',
+      '美波': '미나미', '미나미': '미나미', 'minami': '미나미',
+      'back number': 'back number', '백넘버': 'back number',
+      'official髭男dism': '히게단', '히게단': '히게단', 'higedan': '히게단',
+      'mrs. green apple': 'Mrs. GREEN APPLE', '미세스 그린 애플': 'Mrs. GREEN APPLE',
+      'あいみょん': '아이묭', '아이묭': '아이묭', 'aimyon': '아이묭',
+      'ヨルシカ': '요루시카', '요루시카': '요루시카', 'yorushika': '요루시카',
+      'ずっと真夜中でいいのに': '즛토마요', '즛토마요': '즛토마요', 'zutomayo': '즛토마요',
+      'lisa': 'LiSA', '리사': 'LiSA',
+      'aimer': 'Aimer', '에메': 'Aimer',
+      'deco*27': 'DECO*27', '데코니나': 'DECO*27',
+      'orangestar': 'Orangestar', '오렌지스타': 'Orangestar',
+      'niki': 'niki', 'ツミキ': '츠미키', '츠미키': '츠미키', 'tsumiki': '츠미키',
+      'ナナホシ管弦楽団': '나나호시 관현악단', '나나호시 관현악단': '나나호시 관현악단',
+      '유이카': '유이카', 'yuika': '유이카', '『ユイカ』': '유이카', 'ユイカ': '유이카',
+      '아이유': '아이유', 'iu': '아이유',
+      '태연': '태연', 'taeyeon': '태연',
+      '로제': '로제', 'rosé': '로제', 'rose': '로제',
+      'sondia': 'Sondia', '손디아': 'Sondia',
+      '백아': '백아', '이선희': '이선희', '미뇽': '미뇽', '윤하': '윤하', 'younha': '윤하',
+      'akmu': 'AKMU', '악뮤': 'AKMU', '악동뮤지션': 'AKMU',
+      'bts': 'BTS', '방탄소년단': 'BTS',
+      '토코야미 토와': '토코야미 토와', '常闇トワ': '토코야미 토와', 'tokoyami towa': '토코야미 토와', 'towa': '토코야미 토와',
+      '호시마치 스이세이': '호시마치 스이세이', '星街すいせい': '호시마치 스이세이', 'hoshimachi suisei': '호시마치 스이세이',
+      '리센느': '리센느', 'rescene': '리센느',
+      'tani yuuki': 'Tani Yuuki',
+      'the kid laroi': 'The Kid LAROI', 'justin bieber': 'Justin Bieber',
+      'blackpink': 'BLACKPINK', '블랙핑크': 'BLACKPINK',
+      '볼빨간사춘기': '볼빨간사춘기', 'bol4': '볼빨간사춘기',
+      '임재현': '임재현', '박효신': '박효신', '성시경': '성시경', '폴킴': '폴킴', '데이식스': 'DAY6', 'day6': 'DAY6',
+      '뉴진스': 'NewJeans', 'newjeans': 'NewJeans', '에스파': 'aespa', 'aespa': 'aespa', '아이브': 'IVE', 'ive': 'IVE'
+    };
+
+    function canonicalizeOrigArtist(name) {
+      let s = String(name || '').normalize('NFC').trim();
+      s = s.replace(/\s*(?:-\s*topic|official|channel|ch\.?|tv|music|vevo|공식|채널|cover|covered|커버|커버곡|ver\.?)\s*$/gi, '').trim();
+      s = s.replace(/^[\-–—·:_|/｜~,()\[\]【】『』「」\s]+|[\-–—·:_|/｜~,()\[\]【】『』「」\s]+$/g, '').trim();
+      if (!s) return '';
+      const k = normalizeKey(s);
+      return ORIG_ARTIST_ALIASES[k] || s;
+    }
+
+    function extractOriginalArtistFromYouTube(rawTitle, authorName = '', coverArtists = [], songTitle = '') {
+      const s = String(rawTitle || '').normalize('NFC').trim();
+      if (!s) return '';
+      const coverSet = new Set();
+      for (const ca of (coverArtists || [])) {
+        const canon = canonicalizeOrigArtist(ca);
+        for (const v of [ca, canon]) {
+          const k = normalizeKey(v);
+          if (!k) continue;
+          coverSet.add(k);
+          k.split(/\s+/).forEach(p => { if (p.length >= 2) coverSet.add(p); });
+        }
+      }
+      const isSameAsCover = (cand) => {
+        const ck = normalizeKey(cand);
+        const cc = normSongKey(cand);
+        if (!ck) return true;
+        for (const c of coverSet) {
+          if (ck === c || cc === normSongKey(c)) return true;
+        }
+        return false;
+      };
+
+      const baseSongK = normSongKey(getBaseSongTitle(songTitle));
+      const isCoverVideo = /(?:cover|covered|커버|歌ってみた|弾き語り|노래방|노래방송|클립)/i.test(s);
+
+      // 0. Official / Original release (not a cover video) -> artist is the track's own artist if provided
+      if (!isCoverVideo && coverArtists && coverArtists.length) {
+        const first = canonicalizeOrigArtist(coverArtists[0]);
+        if (first && first !== '미분류') return first;
+      }
+
+      // 1. Explicit original-artist markers: (원곡: XXX), (Original. XXX), (Orig. XXX)
+      const explicitPatterns = [
+        /(?:원곡|오리지널)\s*[:：.\-]\s*([^|/｜()\[\]【】]+)/i,
+        /\b(?:original|orig\.?)\s*(?:by|[:：.])\s*([^|/｜()\[\]【】]+)/i
+      ];
+      for (const re of explicitPatterns) {
+        const m = s.match(re);
+        if (m) {
+          const cand = canonicalizeOrigArtist(m[1]);
+          if (cand && !isSameAsCover(cand) && normSongKey(cand) !== baseSongK) return cand;
+        }
+      }
+
+      // 2. Brackets / Parentheses: (태연 Cover), (Vaundy), (Sondia), (이선희 / OST)
+      const noiseSet = new Set([
+        'official', 'mv', 'm/v', 'pv', 'live', 'cover', 'covered', 'full', 'short', 'audio',
+        'lyric', 'lyrics', 'ost', 'ver', 'remix', 'acoustic', 'inst', 'mr', '4k', 'hd',
+        '원곡', '커버', '커버곡', '라이브', '공식', '오피셜', '뮤비', '가사', '자막', '해석',
+        '스텔라이브', 'stellive', '이세계아이돌', 'isedol', '홀로라이브', 'hololive'
+      ]);
+      const brRe = /[\[\(（【]([^\]\)）】]{1,50})[\]\)）】]/g;
+      let bm;
+      while ((bm = brRe.exec(s)) !== null) {
+        const inner = bm[1].trim();
+        if (/^(?:feat\.?|ft\.?|prod\.?|with\s+|by\s+)/i.test(inner)) continue;
+        const subs = inner.split(/\s*(?:\/|／|·)\s*/);
+        for (const sub of subs) {
+          if (/(?:ost|주제가|오프닝|엔딩|극장판|구미호|로스트아크|원피스|필름\s*레드)/i.test(sub)) continue;
+          const cand = canonicalizeOrigArtist(sub);
+          if (!cand || cand.length > 25) continue;
+          const ck = normalizeKey(cand);
+          if (noiseSet.has(ck) || normSongKey(cand) === baseSongK || isSameAsCover(cand)) continue;
+          if (ORIG_ARTIST_ALIASES[ck] || /(?:cover|커버)/i.test(inner)) return cand;
+          if (cand.length <= 18 && !/(?:불러|부른|클립|직캠|방송|노래)/.test(cand)) {
+            if (/[가-힣]/.test(cand) && /[\u3040-\u30ff\u4e00-\u9fff]/.test(songTitle)) continue;
+            return cand;
+          }
+        }
+      }
+
+      // 3. Dash / Slash segments matching known original artists
+      const segs = s.split(/\s*(?:\||｜|\/\/|／|\s\/\s|\s-\s|\s—\s|\s–\s)\s*/);
+      for (const seg of segs) {
+        const cand = canonicalizeOrigArtist(seg);
+        if (!cand || isSameAsCover(cand) || normSongKey(cand) === baseSongK) continue;
+        if (ORIG_ARTIST_ALIASES[normalizeKey(cand)]) return cand;
+      }
+
+      // 4. Non-cover video channel fallback (excluding distributor/label channels)
+      if (!isCoverVideo && authorName) {
+        const ch = canonicalizeOrigArtist(authorName);
+        if (ch && !/(?:1thek|원더케이|stone\s*music|스톤뮤직|genie\s*music|bugs|melon|smtown|jyp|hybe|yg\s*entertainment|starship|kakao|dingo|딩고|the\s*first\s*take|vevo)/i.test(ch)) {
+          return ch;
+        }
+      }
+
+      return '';
+    }
+
+    async function resolveTrackOrigArtistAsync(track) {
+      if (!track) return '';
+      if (track.origArtist) return canonicalizeOrigArtist(track.origArtist);
+      const fromBracket = extractBracketOrigArtist(track.title);
+      if (fromBracket) {
+        const canon = canonicalizeOrigArtist(fromBracket);
+        track.origArtist = canon;
+        return canon;
+      }
+      const tags = track.tags || [];
+      const isOrigTag = tags.some(tg => tagEquals(tg, '원곡')) && !tags.some(tg => tagEquals(tg, '커버곡'));
+      if (isOrigTag) {
+        const canon = canonicalizeOrigArtist(getTrackArtists(track)[0]);
+        if (canon && canon !== '미분류') {
+          track.origArtist = canon;
+          return canon;
+        }
+      }
+      if (track.sourceType === 'youtube' && track.ytId) {
+        let raw = ytRawOEmbedCache.get(track.ytId);
+        if (!raw) {
+          const fetched = await fetchYouTubeOEmbedFast(track.ytId);
+          if (fetched && fetched.title) {
+            raw = { title: fetched.title, author_name: fetched.author_name || '' };
+            ytRawOEmbedCache.set(track.ytId, raw);
+          }
+        }
+        if (raw && raw.title) {
+          const detected = extractOriginalArtistFromYouTube(raw.title, raw.author_name || '', getTrackArtists(track), track.title);
+          if (detected) {
+            track.origArtist = detected;
+            return detected;
+          }
+        }
+      }
+      return '';
+    }
+
+    // Automatically append [원곡가수] ONLY when 2+ tracks share the exact same base title AND have DIFFERENT original artists!
+    async function autoDisambiguateHomonymTitle(baseTitle) {
+      const cleanBase = getBaseSongTitle(baseTitle);
+      const baseKey = normSongKey(cleanBase);
+      if (!baseKey) return false;
+
+      const group = (state.tracks || []).filter(t => t && t.title && normSongKey(getBaseSongTitle(t.title)) === baseKey);
+      if (group.length < 2) return false;
+
+      const resolvedPairs = await Promise.all(group.map(async (t) => ({
+        track: t,
+        orig: await resolveTrackOrigArtistAsync(t)
+      })));
+
+      const distinctOrigMap = new Map();
+      let anyAlreadyBracketed = false;
+      for (const { track, orig } of resolvedPairs) {
+        if (extractBracketOrigArtist(track.title)) anyAlreadyBracketed = true;
+        if (orig) {
+          const ok = normSongKey(orig);
+          if (ok && !distinctOrigMap.has(ok)) distinctOrigMap.set(ok, orig);
+        }
+      }
+
+      // Same original artist across all covers (e.g. 7 covers of 晩餐歌 by tuki) -> leave titles completely clean!
+      if (distinctOrigMap.size < 2 && !anyAlreadyBracketed) return false;
+
+      const snap = createSnapshot();
+      let updatedCount = 0;
+      for (const { track, orig } of resolvedPairs) {
+        if (!orig) continue;
+        if (extractBracketOrigArtist(track.title)) continue;
+        track.title = `${getBaseSongTitle(track.title)} [${orig}]`;
+        updatedCount++;
+      }
+
+      if (updatedCount > 0) {
+        // Bug-fix: If Track Modal is still open editing one of these updated tracks, sync inputTitle & signature!
+        const modalEl = document.getElementById('trackModal');
+        const curEditId = document.getElementById('editTrackId')?.value || '';
+        if (modalEl && modalEl.classList.contains('open') && curEditId) {
+          const updatedTrk = group.find(t => t.id === curEditId);
+          const titleInp = document.getElementById('inputTitle');
+          if (updatedTrk && titleInp && titleInp.value !== updatedTrk.title) {
+            titleInp.value = updatedTrk.title;
+            lastSavedTrackSig = getTrackFormPayload().sig;
+            updateTitleHomonymHint();
+          }
+        }
+        saveState();
+        renderAll();
+        const labels = Array.from(distinctOrigMap.values()).slice(0, 3).join(' / ');
+        showUndoToast(`동명곡 자동 구분됨: '${cleanBase}' [${labels}]`, snap);
+        return true;
+      }
+      return false;
+    }
+
+    // If a duplicate-title song is deleted or renamed so no different-song homonym remains, cleanly restore base title!
+    function cleanupOrphanedHomonymBrackets(baseTitle) {
+      const cleanBase = getBaseSongTitle(baseTitle);
+      const baseKey = normSongKey(cleanBase);
+      if (!baseKey) return false;
+      const remaining = (state.tracks || []).filter(t => t && t.title && normSongKey(getBaseSongTitle(t.title)) === baseKey);
+      if (!remaining.length) return false;
+
+      const distinctOrigs = new Set();
+      for (const t of remaining) {
+        const br = extractBracketOrigArtist(t.title);
+        const orig = canonicalizeOrigArtist(br || t.origArtist || '');
+        if (orig) distinctOrigs.add(normSongKey(orig));
+      }
+      // Still 2+ distinct original artists -> keep brackets
+      if (distinctOrigs.size >= 2) return false;
+
+      let cleaned = 0;
+      for (const t of remaining) {
+        const br = extractBracketOrigArtist(t.title);
+        if (!br) continue;
+        // Only strip bracket if it matches the track's detected origArtist (never strip user's custom tags like [MR])
+        if (t.origArtist && normSongKey(canonicalizeOrigArtist(br)) === normSongKey(canonicalizeOrigArtist(t.origArtist))) {
+          t.title = getBaseSongTitle(t.title);
+          cleaned++;
+        }
+      }
+      if (cleaned > 0) {
+        saveState();
+        renderAll();
+        return true;
+      }
+      return false;
+    }
+
+    function updateTitleHomonymHint() {
+      const box = document.getElementById('titleHomonymHint');
+      if (!box) return;
+      const titleVal = (document.getElementById('inputTitle')?.value || '').trim();
+      const editId = document.getElementById('editTrackId')?.value || '';
+      const baseTitle = getBaseSongTitle(titleVal);
+      const k = normSongKey(baseTitle);
+      if (!k || k.length < 1) {
+        box.classList.remove('show');
+        box.innerHTML = '';
+        return;
+      }
+      const sameTracks = (state.tracks || []).filter(t => t && t.id !== editId && normSongKey(getBaseSongTitle(t.title)) === k);
+      if (!sameTracks.length) {
+        box.classList.remove('show');
+        box.innerHTML = '';
+        return;
+      }
+      const previewList = sameTracks.slice(0, 3).map(t => {
+        const art = formatTrackArtists(t);
+        return t.origArtist ? `${art}·원곡:${t.origArtist}` : (t.memo ? `${art}(${t.memo})` : art);
+      }).join(', ');
+      const moreTxt = sameTracks.length > 3 ? ` 외 ${sameTracks.length - 3}곡` : '';
+      const hasBracket = !!extractBracketOrigArtist(titleVal);
+      const autoNote = (modalDetectedOrigArtist && !hasBracket)
+        ? ` 저장 시 다른 노래면 <strong>[${escapeHtml(modalDetectedOrigArtist)}]</strong>이 자동 표시됩니다.`
+        : ' 다른 노래라면 제목에 [원곡가수] 또는 메모를 적어 구분해 보세요.';
+      const applyBtn = (modalDetectedOrigArtist && !hasBracket)
+        ? `<button type="button" class="btn-ghost-xs" id="applyOrigBracketBtn" data-orig-name="${escapeHtml(modalDetectedOrigArtist)}" style="color:#a7f3d0; border-color:rgba(16,185,129,0.45); min-height:24px; padding:2px 8px;">[${escapeHtml(modalDetectedOrigArtist)}] 바로 붙이기</button>`
+        : `<button type="button" class="btn-ghost-xs" id="focusMemoFromHomonym" style="color:#fde68a; border-color:rgba(245,158,11,0.45); min-height:24px; padding:2px 8px;">메모 적기</button>`;
+      box.innerHTML = `<span>💡 같은 제목 <strong>${sameTracks.length}곡</strong> 있음 (${escapeHtml(previewList)}${moreTxt}).${autoNote}</span>${applyBtn}`;
+      box.classList.add('show');
+    }
+
     function hideYtTitleSuggestion() {
       currentYtTitleSuggestion = '';
       const row = document.getElementById('ytTitleSuggestRow');
@@ -9051,10 +10455,19 @@
         return;
       }
 
-      if (ytRawOEmbedCache.has(ytId)) {
-        const raw = ytRawOEmbedCache.get(ytId);
+      const applyRawOEmbed = (raw) => {
         const candidates = extractYouTubeTitleCandidates(raw.title, raw.author_name || '');
+        const typedArtists = document.getElementById('inputArtist')?.value.trim()
+          ? parseArtists(document.getElementById('inputArtist').value)
+          : [];
+        const primarySong = candidates.length ? candidates[0].text : (document.getElementById('inputTitle')?.value.trim() || '');
+        modalDetectedOrigArtist = extractOriginalArtistFromYouTube(raw.title, raw.author_name || '', typedArtists, primarySong);
         showYtTitleSuggestion(candidates);
+        updateTitleHomonymHint();
+      };
+
+      if (ytRawOEmbedCache.has(ytId)) {
+        applyRawOEmbed(ytRawOEmbedCache.get(ytId));
         return;
       }
 
@@ -9063,10 +10476,10 @@
         try {
           const data = await fetchYouTubeOEmbedFast(ytId);
           if (seq !== ytTitleFetchSeq || !data || !data.title) return;
-          ytRawOEmbedCache.set(ytId, { title: data.title, author_name: data.author_name || '' });
-          const candidates = extractYouTubeTitleCandidates(data.title, data.author_name || '');
+          const raw = { title: data.title, author_name: data.author_name || '' };
+          ytRawOEmbedCache.set(ytId, raw);
           if (document.getElementById('trackModal').classList.contains('open')) {
-            showYtTitleSuggestion(candidates);
+            applyRawOEmbed(raw);
           }
         } catch (_) {}
       }, 60);
@@ -9256,7 +10669,7 @@
             return false;
           }
           const ok = confirm(
-            `이미 '${formatTrackArtists(sameSongDup)}' 보관함에 '${sameSongDup.title}' 곡이 있습니다.\n다른 버전(라이브/커버 등)으로 함께 추가할까요?`
+            `이미 '${formatTrackArtists(sameSongDup)}' 보관함에 '${sameSongDup.title}' 곡이 있습니다.\n다른 노래이거나 다른 버전(라이브/커버 등)으로 함께 추가할까요?`
           );
           if (!ok) return false;
         }
@@ -9272,10 +10685,16 @@
         let savedTrackId = p.editId;
         const wasBrandNew = !p.editId;
 
+        let prevBaseTitleForCleanup = '';
         if (p.editId) {
           const idx = state.tracks.findIndex(t => t.id === p.editId);
           if (idx !== -1) {
             const prev = state.tracks[idx];
+            if (normSongKey(getBaseSongTitle(prev.title)) !== normSongKey(getBaseSongTitle(p.title))) {
+              prevBaseTitleForCleanup = getBaseSongTitle(prev.title);
+            }
+            const sourceChanged = (prev.sourceType !== modalSource) || (modalSource === 'youtube' && prev.ytId !== p.ytId);
+            const fallbackPrevOrig = sourceChanged ? '' : (prev.origArtist || '');
             state.tracks[idx] = {
               ...prev,
               sourceType: modalSource,
@@ -9285,7 +10704,8 @@
               artist: p.artist,
               artists: p.artists,
               tags: p.tags,
-              memo: p.memo
+              memo: p.memo,
+              origArtist: extractBracketOrigArtist(p.title) || modalDetectedOrigArtist || fallbackPrevOrig || (p.tags.some(tg => tagEquals(tg, '원곡')) && !p.tags.some(tg => tagEquals(tg, '커버곡')) ? p.artists[0] : '')
             };
             if (modalSource === 'local' && p.localFile && p.localFile !== savedLocalFileRef) {
               await saveLocalFileToDB(p.editId, p.localFile);
@@ -9307,6 +10727,7 @@
             artists: p.artists,
             tags: p.tags,
             memo: p.memo,
+            origArtist: extractBracketOrigArtist(p.title) || modalDetectedOrigArtist || (p.tags.some(tg => tagEquals(tg, '원곡')) && !p.tags.some(tg => tagEquals(tg, '커버곡')) ? p.artists[0] : ''),
             repeat: false,
             favorite: false
           };
@@ -9345,6 +10766,9 @@
 
         saveState();
         renderAll();
+        if (prevBaseTitleForCleanup) cleanupOrphanedHomonymBrackets(prevBaseTitleForCleanup);
+        // Auto-tag [원곡가수] ONLY if another song with the exact same title has a DIFFERENT original artist!
+        autoDisambiguateHomonymTitle(getBaseSongTitle(p.title));
 
         document.getElementById('cancelModalBtn').textContent = '닫기';
         setModalAutoSaveUI(isAuto ? '자동 저장됨 ✓' : '저장 완료 ✓', 'saved');
@@ -9463,6 +10887,7 @@
       qpAddTagOpen = false;
       trackAutoSavedInSession = false;
       modalCreatedTrackId = null;
+      modalDetectedOrigArtist = editTrack ? (editTrack.origArtist || '') : '';
       savedLocalFileRef = null;
 
       document.getElementById('trackForm').reset();
@@ -9535,6 +10960,7 @@
       purgeDuplicateInputIfNeeded();
       renderQuickPicks();
       renderModalPlaylistPicker();
+      updateTitleHomonymHint();
       scheduleYtTitleFetch();
       document.getElementById('trackModal').classList.add('open');
     }
@@ -9599,8 +11025,24 @@
     });
     document.getElementById('inputArtist').addEventListener('input', () => {
       if (!qpAddArtistOpen) renderQuickPicks();
-      if (modalSource === 'youtube' && !document.getElementById('inputTitle').value.trim()) {
-        scheduleYtTitleFetch();
+      if (modalSource === 'youtube') {
+        const curYtId = parseYouTubeId(document.getElementById('inputYtUrl').value.trim());
+        if (curYtId && ytRawOEmbedCache.has(curYtId)) {
+          const raw = ytRawOEmbedCache.get(curYtId);
+          const typedArtists = document.getElementById('inputArtist').value.trim()
+            ? parseArtists(document.getElementById('inputArtist').value)
+            : [];
+          modalDetectedOrigArtist = extractOriginalArtistFromYouTube(
+            raw.title,
+            raw.author_name || '',
+            typedArtists,
+            document.getElementById('inputTitle').value.trim()
+          );
+          updateTitleHomonymHint();
+        }
+        if (!document.getElementById('inputTitle').value.trim()) {
+          scheduleYtTitleFetch();
+        }
       }
       scheduleTrackAutoSave();
     });
@@ -9622,6 +11064,7 @@
         memoInp.value = autoMemo;
       }
       hideYtTitleSuggestion();
+      updateTitleHomonymHint();
       scheduleTrackAutoSave();
       document.getElementById('inputTitle').focus();
     });
@@ -9674,7 +11117,25 @@
     document.getElementById('inputTitle').addEventListener('input', () => {
       if (document.getElementById('inputTitle').value.trim()) hideYtTitleSuggestion();
       else scheduleYtTitleFetch();
+      updateTitleHomonymHint();
       scheduleTrackAutoSave();
+    });
+    document.getElementById('titleHomonymHint').addEventListener('click', (e) => {
+      const applyBtn = e.target.closest('#applyOrigBracketBtn');
+      if (applyBtn) {
+        const orig = applyBtn.dataset.origName || '';
+        const inp = document.getElementById('inputTitle');
+        if (orig && inp && inp.value.trim()) {
+          inp.value = `${getBaseSongTitle(inp.value)} [${orig}]`;
+          updateTitleHomonymHint();
+          scheduleTrackAutoSave();
+        }
+        return;
+      }
+      if (e.target.closest('#focusMemoFromHomonym')) {
+        const m = document.getElementById('inputMemo');
+        if (m) m.focus();
+      }
     });
     document.getElementById('inputMemo').addEventListener('input', scheduleTrackAutoSave);
     document.getElementById('inputLocalFile').addEventListener('change', (e) => {
@@ -11056,6 +12517,7 @@
         menuEl.innerHTML = items.map((it, idx) => `
           <button type="button" class="ac-item ${idx === activeIdx ? 'active' : ''}" data-ac-idx="${idx}">
             <div class="ac-item-left">
+              ${it.thumb ? `<img class="ac-thumb" src="${escapeHtml(it.thumb)}" alt="" onerror="this.remove()" />` : ''}
               <span class="ac-kind ${it.kindClass}">${it.kindLabel}</span>
               <span class="ac-item-text">${it.html}</span>
             </div>
@@ -11202,14 +12664,28 @@
           }
         }
 
+        const qHasMulti = /\s+/.test(q);
         for (const t of state.tracks) {
           const mTitle = matchWordPrefix(t.title, q);
           const mMemo = (!mTitle && t.memo) ? matchWordPrefix(t.memo, q) : null;
-          const m = mTitle || mMemo;
+          let m = mTitle || mMemo;
+          if (!m && qHasMulti) {
+            const parts = [t.title, ...getTrackArtists(t), ...getTrackArtistGroupNames(t), t.memo || '', ...(t.tags || [])];
+            if (matchesSearch(parts, q)) m = { score: 88, ranges: [] };
+          }
           if (m) {
             const titlePart = mTitle ? highlightRanges(t.title, mTitle.ranges) : escapeHtml(t.title);
             const memoPart = t.memo
               ? ` <span style="color:#c4b5fd;">(${mMemo ? highlightRanges(t.memo, mMemo.ranges) : escapeHtml(t.memo)})</span>`
+              : '';
+            const artStr = formatTrackArtists(t);
+            const sameCnt = getSameTitleCount(t.title);
+            const tagHint = (sameCnt > 1 && t.tags && t.tags.length)
+              ? (t.tags.find(tg => /^(?:원곡|Live|듀엣|리메이크)$/i.test(tg)) || '')
+              : '';
+            const metaStr = tagHint ? `${artStr} · ${tagHint}` : artStr;
+            const thumb = (t.sourceType === 'youtube' && t.ytId)
+              ? `https://i.ytimg.com/vi/${t.ytId}/default.jpg`
               : '';
             out.push({
               type: 'track',
@@ -11217,8 +12693,9 @@
               label: t.title,
               kindLabel: '곡',
               kindClass: 'ac-kind-track',
+              thumb,
               html: titlePart + memoPart,
-              meta: formatTrackArtists(t),
+              meta: metaStr,
               score: m.score
             });
           }
@@ -12193,6 +13670,8 @@
         }
       } else if (action === 'queue-next') {
         toggleQueueNext(id);
+      } else if (action === 'same-title') {
+        openSameTitleView(btn.dataset.title || '');
       } else if (action === 'toggle-fav') {
         const trk = getTrackById(id);
         if (!trk) return;
@@ -12590,11 +14069,33 @@
       }
     });
 
-    document.getElementById('toggleVideoBtn').addEventListener('click', (e) => {
-      showVideo = !showVideo;
+    function setVideoVisible(visible) {
+      showVideo = !!visible;
       document.getElementById('ytFloatBox').classList.toggle('hidden-player', !showVideo);
-      e.currentTarget.classList.toggle('on', showVideo);
+      document.getElementById('toggleVideoBtn').classList.toggle('on', showVideo);
+    }
+
+    document.getElementById('toggleVideoBtn').addEventListener('click', () => {
+      setVideoVisible(!showVideo);
     });
+
+    document.getElementById('closeYtFloatBtn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      setVideoVisible(false);
+    });
+
+    // Open YouTube & external links cleanly via Native Android Intent when inside APK (so user is never trapped in WebView!)
+    document.addEventListener('click', (e) => {
+      const a = e.target.closest('a.btn-yt, a#npDirectYt, a#ytErrorDirectLink');
+      if (!a) return;
+      const href = a.getAttribute('href') || '';
+      if (!href || href === '#') return;
+      if (window.NativeMedia && typeof window.NativeMedia.openExternalUrl === 'function') {
+        e.preventDefault();
+        e.stopPropagation();
+        window.NativeMedia.openExternalUrl(href);
+      }
+    }, true);
 
     /* =========================================================
        INIT (Instant First-Paint + Non-Blocking Async Engine Load)
@@ -12616,6 +14117,10 @@
 
     // Smart Android Back-Button Handler (closes modals/menus/bulk-mode before minimizing app)
     window.__handleAndroidBack = function() {
+      if (showVideo) {
+        setVideoVisible(false);
+        return 'handled';
+      }
       const sleepMenu = document.getElementById('sleepTimerMenu');
       if (sleepMenu && sleepMenu.classList.contains('open')) {
         sleepMenu.classList.remove('open');
